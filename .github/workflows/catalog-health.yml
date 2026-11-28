@@ -48,11 +48,10 @@ jobs:
             cat catalog-health.txt
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: [diag] galileo header probe from runner [DEBUG-galileo-3df9]
+      - name: diag galileo from runner
         if: always()
         shell: bash
         run: |
-          echo "::group::galileo"
           echo "runner outbound IP:"
           curl -sS https://api.ipify.org || echo "(no IP)"
           echo
@@ -61,7 +60,6 @@ jobs:
           echo
           echo "galileo with Mozilla UA:"
           curl -sS -o /dev/null -D - --max-time 15 -A "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.6 Safari/605.1.15" "https://www.galileonet.it/feed/" || true
-          echo "::endgroup::"
 
       - name: Open or update the triage issue
         if: steps.check.outputs.exit != '0'
