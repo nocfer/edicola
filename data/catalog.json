@@ -44,8 +44,8 @@
       "feedUrl": "https://www.open.online/feed/",
       "siteUrl": "https://www.open.online",
       "logoUrl": "https://www.open.online/favicon.ico",
-      "truncated": false,
-      "note": "Full text in content:encoded. Feed linked from the site footer."
+      "truncated": true,
+      "note": "Summary only. content:encoded is empty as of 2026-11; full text on the article URL. Feed linked from the site footer."
     },
     {
       "id": "la-stampa",
@@ -320,8 +320,8 @@
       "feedUrl": "https://physicsworld.com/feed/",
       "siteUrl": "https://physicsworld.com",
       "logoUrl": "https://physicsworld.com/favicon.ico",
-      "truncated": false,
-      "note": "Full text in content:encoded."
+      "truncated": true,
+      "note": "Summary only. content:encoded carries a teaser and the legacy boilerplate footer as of 2026-11; full text on the article URL."
     },
     {
       "id": "london-review-of-books",
