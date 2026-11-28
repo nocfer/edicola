@@ -269,6 +269,12 @@ export function feedKind(body) {
  * @property {string} detail  Feed kind on success, reason on failure.
  * @property {number|null} items  Items `parseFeed` found, or null when it did not run.
  * @property {number} [words]  Median words of Article the Feed body carries.
+ * @property {"ok"|"fail"|"blocked"} [result]
+ *   "ok" when the Feed parses cleanly, "fail" when the Publication cannot be
+ *   read, "blocked" when the publisher plainly refused our bot UA — the UA
+ *   identifies itself as a bot, and Cloudflare-style fences return 401/403
+ *   to bots while serving browsers fine. Mirrors what the logo check does
+ *   for sky-news so a transient fence does not flip the weekly job red.
  */
 
 /**
@@ -317,8 +323,32 @@ async function checkFeed(publication, fetchImpl, DomParser = null) {
       },
     });
     const status = String(res.status);
+    // 401/403 is the publisher (or its Cloudflare-style fence) turning this
+    // bot UA away, not a broken Feed — the same as the logo check already
+    // does for sky-news at `checkLogos`. Reporting it as FAIL would teach
+    // everyone to ignore the line. The user-facing fetcher runs in a real
+    // browser with the browser's default UA, so this never reaches a reader.
+    if (res.status === 401 || res.status === 403) {
+      return {
+        id,
+        feedUrl,
+        ok: false,
+        status,
+        detail: "refused this bot (the publisher may still serve a browser)",
+        items: null,
+        result: "blocked",
+      };
+    }
     if (res.status !== 200) {
-      return { id, feedUrl, ok: false, status, detail: "not 200", items: null };
+      return {
+        id,
+        feedUrl,
+        ok: false,
+        status,
+        detail: "not 200",
+        items: null,
+        result: "fail",
+      };
     }
     const body = await res.text();
     const kind = feedKind(body);
@@ -330,10 +360,19 @@ async function checkFeed(publication, fetchImpl, DomParser = null) {
         status,
         detail: "not a feed",
         items: null,
+        result: "fail",
       };
     }
     if (!DomParser) {
-      return { id, feedUrl, ok: true, status, detail: kind, items: null };
+      return {
+        id,
+        feedUrl,
+        ok: true,
+        status,
+        detail: kind,
+        items: null,
+        result: "ok",
+      };
     }
     try {
       const feed = parseFeed(body, { url: feedUrl, DOMParser: DomParser });
@@ -346,6 +385,7 @@ async function checkFeed(publication, fetchImpl, DomParser = null) {
           status,
           detail: `${kind} with no Items`,
           items: 0,
+          result: "fail",
         };
       }
       // NOT named `body`: the outer `const body` holding the Feed text lives in
@@ -383,6 +423,7 @@ async function checkFeed(publication, fetchImpl, DomParser = null) {
             : `truncated:false but the median Item carries only ~${carried.words} words — set truncated:true`,
           items,
           words: carried.words,
+          result: "fail",
         };
       }
       return {
@@ -393,6 +434,7 @@ async function checkFeed(publication, fetchImpl, DomParser = null) {
         detail: kind,
         items,
         words: carried.words,
+        result: "ok",
       };
     } catch (err) {
       const reason = err instanceof FeedParseError ? err.reason : "parse error";
@@ -403,6 +445,7 @@ async function checkFeed(publication, fetchImpl, DomParser = null) {
         status,
         detail: `does not parse: ${reason}`,
         items: null,
+        result: "fail",
       };
     }
   } catch (err) {
@@ -418,7 +461,15 @@ async function checkFeed(publication, fetchImpl, DomParser = null) {
         : err instanceof Error
           ? err.message
           : String(err);
-    return { id, feedUrl, ok: false, status: name, detail: cause, items: null };
+    return {
+      id,
+      feedUrl,
+      ok: false,
+      status: name,
+      detail: cause,
+      items: null,
+      result: "fail",
+    };
   } finally {
     clearTimeout(timer);
   }
@@ -506,14 +557,26 @@ export async function fetchCatalog(
  * @returns {string}
  */
 export function renderTable(results) {
-  const rows = [...results].sort((a, b) => Number(a.ok) - Number(b.ok));
+  // Blocked rows share `ok: false` with FAIL rows, but they are not a failure
+  // of the Feed — the publisher (typically a Cloudflare-style fence) refused
+  // our bot UA. They sort as `ok: false` first, but among the failing rows
+  // the FAIL bucket precedes BLOCKED so the reader of the table sees real
+  // failures before transient bot-blocks. The Result-label below makes the
+  // distinction visible in the table itself.
+  const rank = { fail: 0, blocked: 1, ok: 2 };
+  const r = (v) => rank[/** @type {string} */ (v)] ?? -1;
+  const rows = [...results].sort(
+    (a, b) => Number(a.ok) - Number(b.ok) || r(a.result) - r(b.result),
+  );
   const lines = [
     "| Result | Publication | Status | Detail | Items | Body words | Feed |",
     "| --- | --- | --- | --- | --- | --- | --- |",
   ];
   for (const r of rows) {
+    const resultLabel =
+      r.result === "blocked" ? "BLOCKED" : r.ok ? "ok" : "FAIL";
     const cells = [
-      r.ok ? "ok" : "FAIL",
+      resultLabel,
       r.id,
       r.status,
       r.detail,
@@ -557,10 +620,22 @@ async function main() {
   }
 
   const results = await fetchCatalog(catalog, fetch, DomParser);
-  const failing = results.filter((r) => !r.ok).length;
+  // A blocked Feed is still `ok: false` for the table sort, but it is not a
+  // failure of the Feed itself — the publisher's fence turned our bot UA
+  // away. Treat it like the logo check does at `checkLogos`: reported
+  // separately, not in the failing count.
+  const failing = results.filter((r) => r.result === "fail").length;
+  const blocked = results.filter((r) => r.result === "blocked");
   console.log("");
   console.log(renderTable(results));
   console.log("");
+  if (blocked.length) {
+    console.log(
+      `· ${blocked.length} feed(s) refused this bot, which says nothing about`,
+      "whether a browser gets them:",
+    );
+    for (const r of blocked) console.log(`  ${r.id} — ${r.status}`);
+  }
   if (failing) {
     console.log(`${failing} feeds failing out of ${results.length}.`);
     process.exit(1);

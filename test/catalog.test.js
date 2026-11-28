@@ -149,6 +149,42 @@ test("renderTable lists failures first and escapes pipes", () => {
   assert.match(lines[3], /^\| ok \| a \| 200 \| rss \|/);
 });
 
+test("renderTable labels blocked Feeds and sorts them after real failures", () => {
+  // Cloudflare-style fences return 401/403 to plain bot UAs while serving
+  // browsers fine. `result: "blocked"` keeps them visible in the table
+  // without making the weekly run fail.
+  const table = renderTable([
+    {
+      id: "ok-feed",
+      feedUrl: "https://ok/",
+      ok: true,
+      status: "200",
+      detail: "rss",
+      result: "ok",
+    },
+    {
+      id: "real-fail",
+      feedUrl: "https://fail/",
+      ok: false,
+      status: "404",
+      detail: "not 200",
+      result: "fail",
+    },
+    {
+      id: "fenced-feed",
+      feedUrl: "https://fence/",
+      ok: false,
+      status: "403",
+      detail: "refused this bot (the publisher may still serve a browser)",
+      result: "blocked",
+    },
+  ]);
+  const lines = table.split("\n");
+  assert.match(lines[2], /^\| FAIL \| real-fail \|/);
+  assert.match(lines[3], /^\| BLOCKED \| fenced-feed \|/);
+  assert.match(lines[4], /^\| ok \| ok-feed \|/);
+});
+
 // --- How much Article the Feed itself carries ------------------------------
 
 test("bodyWordsOf takes the median, so one long Item does not make a Feed full-text", () => {
