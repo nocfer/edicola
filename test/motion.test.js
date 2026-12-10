@@ -1,6 +1,6 @@
 // The two parts of the motion module that are not animation. Everything else
 // in `src/motion.js` reads the DOM or calls `el.animate()` and is verified in a
-// browser, not here (ADR-0010, CLAUDE.md gotcha 3).
+// browser, not here (ADR-0010, AGENTS.md gotcha 3).
 //
 // `rubberBand` is arithmetic: it decides how far Today travels under a finger,
 // and a flat multiplier there once made the surface feel like something being

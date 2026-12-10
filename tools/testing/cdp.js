@@ -1,5 +1,5 @@
 // Headless Chrome over the DevTools Protocol, with no browser driver and no
-// dependency: Node's global WebSocket and fetch are enough (CLAUDE.md gotcha
+// dependency: Node's global WebSocket and fetch are enough (AGENTS.md gotcha
 // 2). Extracted from tools/screenshot.mjs when tools/qa-run.mjs needed the
 // same session for a different reason.
 //

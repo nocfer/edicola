@@ -5,7 +5,7 @@
 // The pure half imports nothing but `retention.js` and `fetcher.js` — both
 // free of Dexie and of the DOM — so it is importable and unit-testable under
 // Node (test/settings.test.js). The Dexie half takes its database handle as a
-// parameter for the same reason (CLAUDE.md: "modules that must be testable in
+// parameter for the same reason (AGENTS.md: "modules that must be testable in
 // Node take their DOM, fetch and store as parameters"); `getSettingsStore()`
 // resolves the app's one handle through a lazy dynamic import of `db.js`, so
 // importing this module never pulls the Dexie CDN bundle into Node.

@@ -1,7 +1,7 @@
 /* ==========================================================================
    §1 — TOKEN LAYER. The only legal values: every rule below references these
    and no rule re-types a raw colour, space, radius, font or duration where a
-   token exists. Themes change tokens, never rules (CLAUDE.md): the single
+   token exists. Themes change tokens, never rules (AGENTS.md): the single
    theme-scoped selector in this file is the `:root[data-theme='light']` block.
    Dark is the default on bare `:root`.
    ========================================================================== */
@@ -1766,7 +1766,7 @@ a.chip {
 /* The no-reel tile deliberately drops its Cover fill for the flattest state
    there is: nothing Unread, so nothing to look through. This is a more
    specific selector shadowing `.ramp--n` on purpose - the gate in
-   test/styles-structure.test.js cannot see that shape (CLAUDE.md gotcha 9), so
+   test/styles-structure.test.js cannot see that shape (AGENTS.md gotcha 9), so
    it is said here instead. */
 .feed__ring--none .feed__ringtile {
   border: 1px solid var(--hairline);
@@ -2011,7 +2011,7 @@ a.chip {
 
 /* Settings: the Proxy, Retention, Storage and About cards, and the update
    prompt. Tokens only — no raw colour, space, radius or font literal
-   (CLAUDE.md). The `.input` and `.btn` variants this screen introduced are
+   (AGENTS.md). The `.input` and `.btn` variants this screen introduced are
    general primitives, so they live with their own blocks above rather than
    here; a later screen uses them as they are. */
 
@@ -2419,7 +2419,7 @@ a.chip {
    Today's, with the text column as a link and the unsave control beside it, so
    tapping the card opens the Reader and unsaving cannot be a mis-tap on the
    way in. Tokens only — no raw colour, space, radius or font literal
-   (CLAUDE.md). */
+   (AGENTS.md). */
 .saved__body {
   position: relative;
 }

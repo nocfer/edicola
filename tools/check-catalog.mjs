@@ -648,7 +648,7 @@ async function main() {
  * Report Catalog `logoUrl`s that no longer serve an image. This warns rather
  * than fails: a dead logo falls back to the Publication's monogram, so it is
  * drift to fix rather than a broken app. It is here at all because the field is
- * hand-maintained, and CLAUDE.md's lesson about `truncated` is that a
+ * hand-maintained, and AGENTS.md's lesson about `truncated` is that a
  * hand-maintained Catalog field rots silently unless something looks.
  *
  * @param {Catalog} catalog
