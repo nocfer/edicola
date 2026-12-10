@@ -221,6 +221,29 @@ export function rubberBand(travel, grip, max) {
   return Math.min(max, eased);
 }
 
+/** Finger travel (CSS px) that settles which way a drag is going. */
+const AXIS_LOCK_PX = 8;
+
+/**
+ * Which way a drag is going, or null while it is still too small to call.
+ *
+ * Today's pull-to-refresh shares its surface with the Feed rings row, a
+ * horizontal scroller. A thumb dragging that row sideways always drifts a
+ * little downward, and a pull that read only the vertical travel claimed the
+ * gesture, blocked the scroll and — once the drift passed the arm threshold —
+ * fired a refresh. Locking the axis at the first move past a small threshold,
+ * rather than on the first pixel of vertical travel, is what lets a sideways
+ * drag stay with the scroller under it.
+ *
+ * @param {number} dx Horizontal travel since touchstart, in CSS px.
+ * @param {number} dy Downward travel since touchstart, in CSS px.
+ * @returns {'x'|'y'|null}
+ */
+export function gestureAxis(dx, dy) {
+  if (Math.abs(dx) < AXIS_LOCK_PX && Math.abs(dy) < AXIS_LOCK_PX) return null;
+  return Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+}
+
 /**
  * The guard every swap that waits on an animation needs: a step is opened when
  * the out-animation starts and committed when it finishes, and a second tap

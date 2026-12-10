@@ -362,6 +362,19 @@ both Languages, and is deliberately **not** in `ci.yml`: the app loads lit and
 Dexie from esm.sh at runtime, so this job is not hermetic and an esm.sh outage
 would fail unrelated changes.
 
+**The touch gestures are the one part of Today a database-shaped scenario
+cannot reach.** `tools/qa-gesture.mjs` dispatches both over CDP and asserts each
+lands where it belongs: a sideways drag on the Feed rings row — a horizontal
+scroller inside the same surface as the pull, where a thumb always drifts
+downward — must be left to the scroller with no Sync, and a downward drag must
+still arm the pull and fire one. It needs `npm start` and headless Chrome, so it
+is a manual check rather than a CI gate.
+
+```
+npm start
+node tools/qa-gesture.mjs
+```
+
 **Every check must stay quiet on healthy content**, and the corpus at the end
 of `test/qa-checks.test.js` is what enforces it. Four checks failed that bar
 after shipping — one fired on the Italian words "nulla" and "annullato", one
