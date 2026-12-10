@@ -16,7 +16,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { rubberBand, sequencer } from "../src/motion.js";
+import { gestureAxis, rubberBand, sequencer } from "../src/motion.js";
 
 const GRIP = 64;
 const MAX = 112;
@@ -48,6 +48,26 @@ test("the surface never passes the cap, however far the finger goes", () => {
 test("an upward or motionless finger moves nothing", () => {
   assert.equal(rubberBand(0, GRIP, MAX), 0);
   assert.equal(rubberBand(-40, GRIP, MAX), 0);
+});
+
+test("the axis is undecided until the finger has moved far enough", () => {
+  assert.equal(gestureAxis(0, 0), null);
+  assert.equal(gestureAxis(4, 3), null);
+  assert.equal(gestureAxis(-7, 5), null);
+});
+
+test("a drag that is more sideways than down is the scroller's", () => {
+  // The bug: the Feed rings row is a horizontal scroller, and a thumb dragging
+  // it sideways drifts downward. Reading only the vertical travel made the pull
+  // claim the gesture, block the scroll and refresh.
+  assert.equal(gestureAxis(220, 90), "x");
+  assert.equal(gestureAxis(-120, 40), "x");
+  assert.equal(gestureAxis(10, 9), "x");
+});
+
+test("a drag that is more down than sideways is the pull's", () => {
+  assert.equal(gestureAxis(6, 140), "y");
+  assert.equal(gestureAxis(-4, 20), "y");
 });
 
 test("a step commits once, when its own token is the current one", () => {

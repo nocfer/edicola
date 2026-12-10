@@ -34,6 +34,7 @@ import { formatRelative, LOCALES, t, tCount } from "../i18n.js";
 import { shareItem, toggleItemSaved } from "../item-actions.js";
 import { markPublicationRead } from "../item-state.js";
 import {
+  gestureAxis,
   motionToken,
   prefersReducedMotion,
   rubberBand,
@@ -369,6 +370,10 @@ async function markAllRead(chip) {
 let installed = false;
 /** Y of the finger when a pull began, or null when no pull is in progress. */
 let pullFrom = null;
+/** X of the finger when a pull began, for the axis lock. */
+let pullFromX = 0;
+/** Which way the drag is going, decided once per touch; null until it is clear. */
+let pullAxis = null;
 
 /** Whether the gestures and the scroll memory should be active right now. */
 function onToday() {
@@ -518,10 +523,13 @@ function installListeners() {
   window.addEventListener(
     "touchstart",
     (event) => {
-      pullFrom =
-        onToday() && event.touches.length === 1 && window.scrollY <= 0
-          ? event.touches[0].clientY
-          : null;
+      if (onToday() && event.touches.length === 1 && window.scrollY <= 0) {
+        pullFrom = event.touches[0].clientY;
+        pullFromX = event.touches[0].clientX;
+        pullAxis = null;
+      } else {
+        pullFrom = null;
+      }
     },
     { passive: true },
   );
@@ -535,13 +543,26 @@ function installListeners() {
         setPull(0);
         return;
       }
+      const dx = event.touches[0].clientX - pullFromX;
       const travel = event.touches[0].clientY - pullFrom;
+      // Decide the axis once, at the first move big enough to tell. Until then
+      // the browser keeps the gesture, so a sideways drag on the Feed rings row
+      // is never blocked by the pull just for drifting downward.
+      if (pullAxis === null) {
+        pullAxis = gestureAxis(dx, travel);
+        if (pullAxis === "x") {
+          pullFrom = null;
+          setPull(0);
+          return;
+        }
+        if (pullAxis === null) return;
+      }
       if (travel <= 0) {
         setPull(0);
         return;
       }
-      // Only now do we own the gesture, so the browser's own overscroll and a
-      // sideways swipe are left alone.
+      // Only now do we own the gesture, so the browser's own overscroll is
+      // left alone.
       if (event.cancelable) event.preventDefault();
       setPull(rubberBand(travel, PULL_GRIP_PX, PULL_MAX_PX));
     },
@@ -551,6 +572,7 @@ function installListeners() {
   const release = () => {
     if (pullFrom === null) return;
     pullFrom = null;
+    pullAxis = null;
     const distance = screen.pull;
     const armed = distance >= PULL_TRIGGER_PX;
     settle(distance);

@@ -24,6 +24,6 @@ jobs:
       - name: Service-worker cache version is up to date
         run: npm run stamp:check
       - name: Lint + format (Biome)
-        run: npx -y @biomejs/biome@2 ci .
+        run: npx -y @biomejs/biome@2.5.15 ci .
       - name: Type-check (checkJs)
         run: npm run typecheck

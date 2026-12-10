@@ -20,7 +20,7 @@ echo "  [2/4] service-worker cache stamp (stamp:check)"
 npm run --silent stamp:check
 
 echo "  [3/4] Biome lint + format (biome ci .)"
-npx -y @biomejs/biome@2 ci .
+npx -y @biomejs/biome@2.5.15 ci .
 
 echo "  [4/4] type-check (checkJs / tsc)"
 npm run --silent typecheck

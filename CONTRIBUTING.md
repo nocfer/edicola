@@ -33,8 +33,8 @@ All four must exit 0 before you commit, and CI runs exactly these.
 
 ```
 npm test                                    # node --test, installs jsdom etc. on demand
-npx -y @biomejs/biome@2 format --write .    # then:
-npx -y @biomejs/biome@2 ci .                # lint AND format; warnings are OK
+npx -y @biomejs/biome@2.5.15 format --write .    # then:
+npx -y @biomejs/biome@2.5.15 ci .                # lint AND format; warnings are OK
 npm run typecheck                           # tsc --checkJs, lenient
 npm run stamp:check                         # sw.js CACHE matches the Shell files
 ```
@@ -361,6 +361,19 @@ It runs in `.github/workflows/ui-scenarios.yml` on push, in both themes and
 both Languages, and is deliberately **not** in `ci.yml`: the app loads lit and
 Dexie from esm.sh at runtime, so this job is not hermetic and an esm.sh outage
 would fail unrelated changes.
+
+**The touch gestures are the one part of Today a database-shaped scenario
+cannot reach.** `tools/qa-gesture.mjs` dispatches both over CDP and asserts each
+lands where it belongs: a sideways drag on the Feed rings row — a horizontal
+scroller inside the same surface as the pull, where a thumb always drifts
+downward — must be left to the scroller with no Sync, and a downward drag must
+still arm the pull and fire one. It needs `npm start` and headless Chrome, so it
+is a manual check rather than a CI gate.
+
+```
+npm start
+node tools/qa-gesture.mjs
+```
 
 **Every check must stay quiet on healthy content**, and the corpus at the end
 of `test/qa-checks.test.js` is what enforces it. Four checks failed that bar
