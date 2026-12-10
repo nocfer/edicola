@@ -33,8 +33,8 @@ All four must exit 0 before you commit, and CI runs exactly these.
 
 ```
 npm test                                    # node --test, installs jsdom etc. on demand
-npx -y @biomejs/biome@2 format --write .    # then:
-npx -y @biomejs/biome@2 ci .                # lint AND format; warnings are OK
+npx -y @biomejs/biome@2.5.15 format --write .    # then:
+npx -y @biomejs/biome@2.5.15 ci .                # lint AND format; warnings are OK
 npm run typecheck                           # tsc --checkJs, lenient
 npm run stamp:check                         # sw.js CACHE matches the Shell files
 ```
