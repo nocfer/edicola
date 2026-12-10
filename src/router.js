@@ -1,4 +1,4 @@
-// Hash router. Five screens (CLAUDE.md "Routing is hash-based"):
+// Hash router. Five screens (AGENTS.md "Routing is hash-based"):
 //
 //   #/                 Today
 //   #/saved            Saved

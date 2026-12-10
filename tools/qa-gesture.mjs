@@ -10,7 +10,7 @@
 // and a thumb dragging it sideways always drifts downward. Reading only the
 // vertical travel made the pull claim the gesture, block the scroll and, once
 // the drift passed the arm threshold, refresh. That is a browser-only bug —
-// `node --test` sees none of it (CLAUDE.md gotcha 3) — so this is the seam.
+// `node --test` sees none of it (AGENTS.md gotcha 3) — so this is the seam.
 //
 //   npm start
 //   node tools/qa-gesture.mjs

@@ -23,7 +23,7 @@ you are here, skip to [The Catalog](#the-catalog).
   that bite most often are ADR-0001 (no backend), ADR-0002 (no build),
   ADR-0004 (Extraction is reader mode, never paywall circumvention) and
   ADR-0009 (nothing leaves the device).
-- [CLAUDE.md](CLAUDE.md) is the working notes: commands, architecture, and a
+- [AGENTS.md](AGENTS.md) is the working notes: commands, architecture, and a
   list of gotchas inherited from [SkyHue](https://github.com/nocfer/skyhue),
   which is this project's reference implementation for conventions.
 

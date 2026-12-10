@@ -8,7 +8,7 @@
 // module-level object. That state is not app state: nothing outside this screen
 // reads it and it does not survive a reload, so it stays out of `state.js`.
 // Every mutation still ends in a bare `update()`, so the single subscriber in
-// main.js is what redraws (CLAUDE.md).
+// main.js is what redraws (AGENTS.md).
 //
 // The Nation selection *is* a reader preference, so it goes through the one
 // settings layer (`src/settings.js`: the `nations` key of its store) and is handed

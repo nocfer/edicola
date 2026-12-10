@@ -1,4 +1,4 @@
-# CLAUDE.md — working notes for agents on Edicola
+# AGENTS.md — working notes for agents on Edicola
 
 Edicola is an **offline-first, no-backend news reader PWA**. Readers toggle
 Publications from a Catalog grouped by Nation, the app fetches full Articles,
@@ -95,6 +95,12 @@ that repo is the reference implementation.
   `.github/workflows/ui-scenarios.yml`, both themes and both Languages, and
   **not** in `ci.yml`, which stays hermetic (the app loads lit and Dexie from
   esm.sh, so this job is not).
+- **`node tools/qa-gesture.mjs` drives the one gesture `node --test` cannot
+  reach.** Today's pull-to-refresh shares its surface with the Feed rings row, a
+  horizontal scroller, and a thumb dragging it sideways always drifts downward.
+  The run dispatches both gestures over CDP and asserts a sideways drag is left
+  to the scroller while a downward drag still arms and Syncs. It needs `npm
+  start` and headless Chrome, so it is a manual check, not a CI gate.
 - **A Publication's identity is a chain of logo candidates, with the monogram at
   the end.** `logoCandidates` in `cover.js` lists them best first — the
   `logoUrl` a human put in the Catalog entry, then `/apple-touch-icon.png` and
@@ -142,7 +148,7 @@ that repo is the reference implementation.
 ```
 node --test ; echo $?                    # 0
 npm run stamp:check ; echo $?            # 0
-npx -y @biomejs/biome@2 ci . ; echo $?   # 0 (lint AND format; warnings OK)
+npx -y @biomejs/biome@2.5.15 ci . ; echo $?   # 0 (lint AND format; warnings OK)
 npm run typecheck ; echo $?              # 0
 ```
 

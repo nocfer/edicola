@@ -1,4 +1,4 @@
-// The single app store (CLAUDE.md "Single store, one subscriber").
+// The single app store (AGENTS.md "Single store, one subscriber").
 //
 // `state` is one mutable object. Readers import it and read fields directly;
 // writers go through `update(patch)`, which merges the patch and notifies every

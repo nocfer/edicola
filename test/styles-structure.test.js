@@ -181,7 +181,7 @@ test("no primitive grows a second era that silently shadows the first", () => {
   // This keys on the literal selector string, so it catches only one shape of
   // the damage: the SAME selector declared twice. A more specific selector
   // shadowing a general one — `.today__chipwrap .chip` over `.chip--on` — is
-  // invisible here, and CLAUDE.md gotcha 9 says so.
+  // invisible here, and AGENTS.md gotcha 9 says so.
   const topLevel = RULES.filter((rule) => !rule.inAtRule);
 
   // selector -> the rules declaring it, as indices into `topLevel`
