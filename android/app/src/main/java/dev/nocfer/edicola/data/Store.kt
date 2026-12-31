@@ -148,7 +148,10 @@ class Store(database: EdicolaDatabase, private val imageDir: File, private val c
 
     suspend fun markSeen(itemId: String) = db.markSeen(itemId)
 
-    suspend fun markPublicationRead(publicationId: String): Int = db.markPublicationRead(publicationId)
+    /** Every Item, or those of one Publication. Returns the ones it changed, for [markUnread] to undo it. */
+    suspend fun markAllRead(publicationId: String? = null): List<String> = db.markAllRead(publicationId)
+
+    suspend fun markUnread(itemIds: List<String>) = db.markUnread(itemIds)
 
     suspend fun setSaved(itemId: String, saved: Boolean, now: Long = System.currentTimeMillis()) =
         db.setSaved(itemId, saved, if (saved) now else null)
@@ -223,6 +226,12 @@ class Store(database: EdicolaDatabase, private val imageDir: File, private val c
     // ---- The Storage card ----
 
     val usage: Flow<StorageUsage> = db.usage()
+
+    /** Deletes every Item but the Saved ones, and asks for the Feeds in full next time. */
+    suspend fun freeSpace() {
+        delete(db.itemRows().filterNot { it.saved }.map { it.id })
+        db.forgetSyncs()
+    }
 
     /** Deletes every Item, Saved ones too, and keeps the Publications as the reader set them up. */
     suspend fun clearContent() = withContext(Dispatchers.IO) {

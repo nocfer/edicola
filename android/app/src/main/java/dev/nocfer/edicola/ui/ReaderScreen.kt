@@ -2,7 +2,6 @@ package dev.nocfer.edicola.ui
 
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.ScrollState
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -33,7 +32,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -53,8 +51,14 @@ import dev.nocfer.edicola.domain.Failure
 import dev.nocfer.edicola.domain.MAX_ARTICLE_ATTEMPTS
 import dev.nocfer.edicola.domain.articleBlocks
 import dev.nocfer.edicola.domain.isWorthRestoring
+import dev.nocfer.edicola.domain.minutesToRead
+import dev.nocfer.edicola.domain.nextUnread
 import dev.nocfer.edicola.domain.readingPositionOf
 import dev.nocfer.edicola.domain.scrollTargetFor
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -65,10 +69,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import java.time.Instant
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 
 /** An Item ready to draw. [body] is its Article, or else its Summary. */
 private class Opened(val item: Item, val publication: String, val article: Article?, val body: List<Block>, val sizes: ImageSizes)
@@ -122,11 +122,16 @@ fun ReaderScreen(key: Reader, nav: Nav) {
     }
     LaunchedEffect(key) { app.scope.launch { app.store.markRead(key.itemId) } }
 
-    Box(Modifier.fillMaxSize().background(palette.bg)) {
+    Box(Modifier.fillMaxSize()) {
         when (val now = reading) {
-            Reading.Loading -> Text(
-                stringResource(R.string.reader_loading), Modifier.padding(screenPadding()), palette.muted, style = Type.body,
-            )
+            Reading.Loading -> {
+                // It almost always takes less than the screen does to arrive, and then the words would only flash.
+                val late by produceState(false) {
+                    delay(400)
+                    value = true
+                }
+                if (late) Text(stringResource(R.string.reader_loading), Modifier.padding(screenPadding()), palette.muted, style = Type.body)
+            }
             Reading.Missing -> Notice(stringResource(R.string.reader_missing), Modifier.padding(screenPadding())) {
                 Action(stringResource(R.string.reader_to_today), look = Look.PRIMARY) { nav.tab(TodayTab) }
             }
@@ -174,11 +179,21 @@ private fun ItemPage(opened: Opened, nav: Nav) {
         }
         if (opened.article == null && !fetching) Fallback(item, request, online, nav)
         HorizontalDivider(Modifier.padding(top = 12.dp), color = palette.hairline)
+        val today by app.today.collectAsStateWithLifecycle()
+        val next = if (nav.fromToday) today?.model?.cards?.let { nextUnread(it, item.id) } else null
         FlowRow(
             Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Arrangement.spacedBy(8.dp), Alignment.CenterVertically,
         ) {
             Text(stringResource(R.string.reader_source, opened.publication), color = palette.muted, style = Type.caption)
-            if (item.link != null) Action(stringResource(R.string.reader_original)) { nav.original(context, item.link) }
+        }
+        if (next != null) {
+            Card(Modifier.clickable(role = Role.Button) { nav.next(next.id) }) {
+                Column(Modifier.fillMaxWidth().padding(16.dp), Arrangement.spacedBy(4.dp)) {
+                    Label(stringResource(R.string.reader_next))
+                    Text(next.title, color = palette.text, style = Type.lead)
+                    Text("${next.publication.name} · ${ago(next.publishedAt)}", color = palette.muted, style = Type.caption)
+                }
+            }
         }
     }
 }
@@ -197,7 +212,7 @@ private fun Head(opened: Opened, online: Boolean) {
             opened.article?.byline?.ifBlank { null }?.let { Text(it, color = palette.text, style = Type.caption) }
             Text(date, color = palette.muted, style = Type.caption)
             opened.article?.let {
-                Text(pluralStringResource(R.plurals.reader_words, it.wordCount, it.wordCount), color = palette.muted, style = Type.caption)
+                Text(stringResource(R.string.reader_minutes, minutesToRead(it.wordCount)), color = palette.muted, style = Type.caption)
             }
             if (!online) OfflineTag()
         }
@@ -290,7 +305,7 @@ private fun BoxScope.ReaderBar(item: Item?, nav: Nav, close: () -> Unit) = Bar {
     val context = LocalContext.current
     @Composable
     fun Button(icon: ImageVector, text: Int, on: Boolean = false, action: () -> Unit) = BarItem(
-        icon, stringResource(text), if (on) palette.accent else palette.faint, Modifier.clickable(role = Role.Button, onClick = action),
+        icon, stringResource(text), on, Modifier.clickable(role = Role.Button, onClick = action),
     )
     Button(Icons.Back, R.string.reader_back, action = close)
     if (item != null) {

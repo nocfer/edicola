@@ -86,6 +86,16 @@ fun groupByNation(entries: List<CatalogEntry>, categories: List<String>): List<N
     }
 }
 
+/** What the reader typed, in a name or a site. Names that start with it come first. */
+fun search(entries: List<CatalogEntry>, typed: String): List<CatalogEntry> {
+    val wanted = plain(typed.trim()).replaceFirst(ADDRESS_START, "").trimEnd('/')
+    if (wanted.isEmpty()) return emptyList()
+    return entries.filter { (it) -> wanted in plain(it.name) || wanted in plain(it.siteUrl.ifEmpty { it.feedUrl }) }
+        .sortedWith(compareBy({ !plain(it.publication.name).startsWith(wanted) }, { plain(it.publication.name) }))
+}
+
+private val ADDRESS_START = Regex("^(https?://)?(www\\.)?")
+
 // ---- First run ----
 
 /** What the app itself speaks. */

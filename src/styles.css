@@ -57,8 +57,7 @@
      block below. The Story player is dark in both themes by decision: its
      headline and Summary are --accent-ink, which scores 14.6-15.6 over this
      dark scrim and 1.6 over a light one. A light value here does not complete
-     the theme, it makes every Summary in the player unreadable. See
-     .scratch/feed-view-mode/spec.md, "the finding that matters".
+     the theme, it makes every Summary in the player unreadable.
      The rule that consumes it is identical in both themes, so this stays
      inside "themes change tokens, never rules" - the token simply does not
      vary. */

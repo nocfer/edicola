@@ -47,8 +47,9 @@ app is for.
 - **Readability is a Kotlin port** of the version the PWA pins, on jsoup.
   Readability4J was measured first and kept repeated headlines, enough to lift a
   paywall teaser over the word floor.
-- **A Sync also runs in the background**, about every twelve hours and only with
-  a connection. In a browser this is a favour the browser may not grant.
+- **No Sync runs in the background.** Version 1.0 had one every twelve hours. The
+  Sync on open does the same job when it matters, and costs no battery or data
+  while the app is closed.
 - **No Shell, install prompt or update prompt**: Android installs and updates
   the app ([ADR-0007](0007-service-worker-owns-only-the-shell.md)).
 

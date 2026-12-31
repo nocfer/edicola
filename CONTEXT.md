@@ -7,6 +7,10 @@ talks to publishers directly.
 
 ## Language
 
+These are the words of the code and the docs. The Android app speaks to readers in
+plainer ones: a Publication is a "newspaper" ("giornale") on its screens, a Nation a
+"country", and a Sync "getting the news".
+
 Each entry's `_Avoid_` line lists what **not to call that term** — not words
 banned from the codebase. "Story" is the wrong name for an Item and the right
 name for a reel; "card" is the wrong name for a Frame and the right name for a

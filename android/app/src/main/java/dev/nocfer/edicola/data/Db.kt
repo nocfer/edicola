@@ -136,7 +136,7 @@ abstract class Db {
     abstract suspend fun forgetFeedVersions()
 
     @Query("UPDATE publications SET lastSyncedAt = NULL, lastError = NULL, etag = NULL, lastModified = NULL")
-    protected abstract suspend fun forgetSyncs()
+    abstract suspend fun forgetSyncs()
 
     @Query("SELECT * FROM items")
     abstract fun items(): Flow<List<Item>>
@@ -203,8 +203,19 @@ abstract class Db {
     @Query("UPDATE items SET seen = 1 WHERE id = :id")
     abstract suspend fun markSeen(id: String)
 
-    @Query("UPDATE items SET read = 1 WHERE publicationId = :publicationId AND read = 0")
-    abstract suspend fun markPublicationRead(publicationId: String): Int
+    @Query("SELECT id FROM items WHERE read = 0 AND (:publicationId IS NULL OR publicationId = :publicationId)")
+    protected abstract suspend fun unreadIds(publicationId: String?): List<String>
+
+    @Query("UPDATE items SET read = :read WHERE id IN (:ids)")
+    protected abstract suspend fun setRead(ids: List<String>, read: Boolean)
+
+    /** Of one Publication, or of all. Returns the Items it changed, which is what undoing it needs. */
+    @Transaction
+    open suspend fun markAllRead(publicationId: String?): List<String> =
+        unreadIds(publicationId).also { ids -> ids.chunked(500).forEach { setRead(it, true) } }
+
+    @Transaction
+    open suspend fun markUnread(ids: List<String>) = ids.chunked(500).forEach { setRead(it, false) }
 
     @Query("UPDATE items SET saved = :saved, savedAt = :savedAt WHERE id = :id")
     abstract suspend fun setSaved(id: String, saved: Boolean, savedAt: Long?)

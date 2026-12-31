@@ -40,9 +40,13 @@ data class Extraction(
     val failure: Failure?,
 )
 
+/** What Readability keeps on a short page: the link past the menu, and The Independent's menu and login notes. */
+private const val PAGE_FURNITURE = "a[href=#main-content], [data-button-nav], [id^=success-hint]"
+
 /** [html] is an Original as an anonymous visitor gets it, and [url] the address it came from. */
 fun extractArticle(html: String, url: String): Extraction {
     val document = parseHtml(html)
+    document.select(PAGE_FURNITURE).remove()
     promoteLazyImages(document)
     absolutizeUrls(document, url)
     val documentTitle = document.all("title").firstOrNull()?.textContent()?.squash().orEmpty()
@@ -354,6 +358,9 @@ private fun sharesNothingWithHeadline(title: String, text: String): Boolean {
     return headline.size >= MIN_HEADLINE_WORDS && tellingWords(text).none { it in headline }
 }
 
+/** Small letters without accents, to compare words. */
+fun plain(text: String): String = Normalizer.normalize(text.lowercase(), Normalizer.Form.NFD).replace(ACCENTS, "")
+
 private fun tellingWords(text: String): Set<String> =
-    Normalizer.normalize(text.lowercase(), Normalizer.Form.NFD).replace(ACCENTS, "")
+    plain(text)
         .split(NOT_A_WORD).filterTo(HashSet()) { it.length >= 4 }

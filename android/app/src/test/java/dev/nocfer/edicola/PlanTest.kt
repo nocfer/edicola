@@ -27,13 +27,14 @@ import dev.nocfer.edicola.domain.planFeedFetches
 import dev.nocfer.edicola.domain.planItemTrim
 import dev.nocfer.edicola.domain.readingPositionOf
 import dev.nocfer.edicola.domain.scrollTargetFor
+import dev.nocfer.edicola.domain.search
+import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.File
 
 private const val NOW = 1_770_000_000_000L
 
@@ -207,6 +208,14 @@ class PlanTest {
         assertEquals(listOf("custom:9"), italy.groups.last().publications.map { it.publication.id })
     }
 
+    @Test fun searchesNamesAndSites() {
+        val entries = merged(publication("custom:9").copy(name = "Il Caffè", siteUrl = "https://www.moka.example/"))
+        fun found(typed: String) = search(entries, typed).map { it.publication.id }
+        for (typed in listOf("caffe", " CAFFÈ ", "moka", "https://www.moka.example/")) assertEquals(typed, listOf("custom:9"), found(typed))
+        assertEquals("bbc-news", found("bbc").first())
+        for (typed in listOf("", "  ", "https://", "no such paper")) assertEquals(typed, emptyList<String>(), found(typed))
+    }
+
     @Test fun firstRunFollowsTheLocale() {
         val both = listOf("IT", "GB")
         val cases = mapOf(
@@ -265,6 +274,9 @@ class PlanTest {
 
     @Test fun pictures() {
         assertEquals("https://pub.test/photo.jpg", pictureFor("https://pub.test/photo.jpg"))
+        assertEquals(
+            "https://ichef.bbci.co.uk/ace/standard/800/cps/240/a.jpg", pictureFor("https://ichef.bbci.co.uk/ace/standard/240/cps/240/a.jpg"),
+        )
         for (none in listOf(null, "", "javascript:alert(1)")) assertNull(pictureFor(none))
     }
 

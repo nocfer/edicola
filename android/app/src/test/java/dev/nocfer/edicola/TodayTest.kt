@@ -7,6 +7,8 @@ import dev.nocfer.edicola.domain.RingState
 import dev.nocfer.edicola.domain.buildTodayModel
 import dev.nocfer.edicola.domain.dayHeading
 import dev.nocfer.edicola.domain.identityOf
+import dev.nocfer.edicola.domain.minutesToRead
+import dev.nocfer.edicola.domain.nextUnread
 import dev.nocfer.edicola.domain.oneLine
 import dev.nocfer.edicola.domain.storyReel
 import org.junit.Assert.assertEquals
@@ -143,5 +145,18 @@ class TodayTest {
         val again = items.map { it.copy(seen = true) }.toTypedArray()
         assertEquals("nothing new, so it shows again from the top", 0, storyReel(today(*again), bbc).startIndex)
         assertTrue(storyReel(today(), bbc).frames.isEmpty())
+    }
+
+    // ---- For the reader in a hurry ----
+
+    @Test fun theNextArticleIsTheNextUnreadOneAndThenStartsOver() {
+        val cards = today(bbcItem("a", now), bbcItem("b", now - 1), bbcItem("c", now - 2).copy(read = true), bbcItem("d", now - 3)).cards
+        assertEquals("d", nextUnread(cards, "b")?.id)
+        assertEquals("a", nextUnread(cards, "d")?.id)
+        assertEquals(null, nextUnread(cards.filter { it.id == "a" }, "a"))
+    }
+
+    @Test fun readingTakesAtLeastAMinute() {
+        assertEquals(listOf(1, 1, 4), listOf(0, 205, 828).map(::minutesToRead))
     }
 }

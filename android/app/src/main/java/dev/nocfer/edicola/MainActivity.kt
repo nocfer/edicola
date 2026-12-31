@@ -17,11 +17,6 @@ class MainActivity : ComponentActivity() {
         setContent { EdicolaTheme { Root() } }
     }
 
-    override fun onStart() {
-        super.onStart()
-        app.keepSyncing()
-    }
-
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putString(FILTER, app.todayFilter.value)

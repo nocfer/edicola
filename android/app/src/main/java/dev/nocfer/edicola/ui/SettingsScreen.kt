@@ -2,30 +2,52 @@ package dev.nocfer.edicola.ui
 
 import android.app.usage.StorageStatsManager
 import android.content.Context
+import android.content.res.Resources
 import android.os.Process
 import android.os.storage.StorageManager
 import android.text.format.Formatter
 import android.util.Log
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -33,28 +55,38 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.nocfer.edicola.App
 import dev.nocfer.edicola.R
 import dev.nocfer.edicola.app
-import dev.nocfer.edicola.data.SCHEMA_VERSION
 import dev.nocfer.edicola.data.Theme
+import dev.nocfer.edicola.domain.ACCENT_CHOICES
+import dev.nocfer.edicola.domain.Hsl
 import dev.nocfer.edicola.domain.Language
 import dev.nocfer.edicola.domain.MIB
 import dev.nocfer.edicola.domain.Retention
+import dev.nocfer.edicola.domain.hslOf
+import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.util.Locale
 
 @Composable
 fun SettingsScreen(nav: Nav) {
@@ -62,7 +94,7 @@ fun SettingsScreen(nav: Nav) {
     val settings by app.prefs.settings.collectAsStateWithLifecycle()
     val scroll = rememberScrollState()
     OnTabAgain(nav) { scroll.animateScrollTo(0) }
-    Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(screenPadding()), Arrangement.spacedBy(12.dp)) {
+    Column(Modifier.fillMaxSize().imePadding().verticalScroll(scroll).padding(screenPadding()), Arrangement.spacedBy(12.dp)) {
         Header(stringResource(R.string.settings_title))
         Section(stringResource(R.string.settings_appearance)) {
             val names = mapOf(
@@ -71,8 +103,7 @@ fun SettingsScreen(nav: Nav) {
             Choice(R.string.settings_theme) {
                 for ((theme, name) in names) Chip(stringResource(name), theme == settings.theme, role = Role.RadioButton) { app.setTheme(theme) }
             }
-        }
-        Section(stringResource(R.string.settings_language)) {
+            AccentChoice(settings.accent) { rgb -> app.prefs.update { it.copy(accent = rgb) } }
             Choice(R.string.settings_language) {
                 for (language in Language.entries) {
                     val own = Locale.forLanguageTag(language.tag)
@@ -83,15 +114,30 @@ fun SettingsScreen(nav: Nav) {
                 }
             }
         }
-        Nations(nav)
         SyncCard(settings.lastSyncAt, nav)
-        RetentionCard(settings.retention, nav)
-        StorageCard(nav)
+        DaysCard(settings.retention, nav)
         Section(stringResource(R.string.settings_about)) {
             val version = remember { app.packageManager.getPackageInfo(app.packageName, 0).versionName.orEmpty() }
             Fact(stringResource(R.string.settings_about_version), version, mono = true)
-            Fact(stringResource(R.string.settings_about_schema), "$SCHEMA_VERSION", mono = true)
             Action(stringResource(R.string.settings_licences)) { nav.open(Licences) }
+        }
+        // What most readers never need, and what deletes.
+        var advanced by rememberSaveable { mutableStateOf(false) }
+        val turned by animateFloatAsState(if (advanced) 0f else -90f, label = "chevron")
+        val state = stringResource(if (advanced) R.string.settings_advanced_open else R.string.settings_advanced_closed)
+        Card {
+            Row(
+                Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(role = Role.Button) { advanced = !advanced }
+                    .semantics { stateDescription = state }.padding(16.dp, 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(stringResource(R.string.settings_advanced), Modifier.weight(1f), palette.text, style = Type.strong)
+                Icon(Icons.Down, null, Modifier.size(16.dp).rotate(turned), palette.muted)
+            }
+        }
+        if (advanced) {
+            LimitsCard(settings.retention, nav)
+            StorageCard(nav)
         }
     }
 }
@@ -102,6 +148,66 @@ private fun Choice(name: Int, options: @Composable RowScope.() -> Unit) = FlowRo
 ) {
     Text(stringResource(name), Modifier.padding(end = 12.dp), palette.text, style = Type.body)
     Row(Modifier.selectableGroup(), Arrangement.spacedBy(8.dp), content = options)
+}
+
+private val accentNames = listOf(
+    R.string.settings_colour_ink, R.string.settings_colour_bordeaux, R.string.settings_colour_green,
+    R.string.settings_colour_teal, R.string.settings_colour_violet, R.string.settings_colour_graphite,
+)
+
+private val rainbow = (0..360 step 30).map { Color(0xFF000000 or Hsl(it % 360f, .75f, .5f).rgb().toLong()) }
+
+/** Six good colours, or the reader's own. */
+@Composable
+private fun AccentChoice(chosen: Int, choose: (Int) -> Unit) {
+    var mixing by rememberSaveable { mutableStateOf(chosen !in ACCENT_CHOICES) }
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(stringResource(R.string.settings_colour), color = palette.text, style = Type.body)
+        Row(Modifier.fillMaxWidth().selectableGroup()) {
+            ACCENT_CHOICES.zip(accentNames).forEach { (rgb, name) ->
+                Swatch(SolidColor(Color(0xFF000000 or rgb.toLong())), stringResource(name), !mixing && rgb == chosen) {
+                    mixing = false
+                    choose(rgb)
+                }
+            }
+            Swatch(Brush.sweepGradient(rainbow), stringResource(R.string.settings_colour_own), mixing) { mixing = true }
+        }
+        if (mixing) Mixer(chosen, choose)
+    }
+}
+
+@Composable
+private fun RowScope.Swatch(fill: Brush, name: String, on: Boolean, choose: () -> Unit) = Box(
+    Modifier.weight(1f).height(48.dp).clip(Pill).selectable(on, role = Role.RadioButton, onClick = choose).labelled(name), Alignment.Center,
+) {
+    if (on) Box(Modifier.sizeIn(maxWidth = 42.dp, maxHeight = 42.dp).aspectRatio(1f).border(2.dp, palette.text, CircleShape))
+    Box(Modifier.size(32.dp).background(fill, CircleShape).border(1.dp, palette.hairline, CircleShape))
+}
+
+/** Hue and strength. How light it is follows from the theme, so that it can always be read. */
+@Composable
+private fun Mixer(chosen: Int, choose: (Int) -> Unit) {
+    val start = remember { hslOf(chosen) }
+    var hue by rememberSaveable { mutableFloatStateOf(start.hue) }
+    var strength by rememberSaveable { mutableFloatStateOf(start.saturation) }
+    val done = { choose(Hsl(hue, strength, .42f).rgb()) }
+    fun shade(strength: Float) = Color(0xFF000000 or Hsl(hue, strength, .42f).rgb().toLong())
+    Band(stringResource(R.string.settings_colour_hue), hue / 360, rainbow, shade(strength), { hue = it * 360 }, done)
+    Band(stringResource(R.string.settings_colour_strength), strength, listOf(shade(0f), shade(1f)), shade(strength), { strength = it }, done)
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun Band(
+    name: String, value: Float, colours: List<Color>, thumb: Color, move: (Float) -> Unit, done: () -> Unit,
+) {
+    val state = remember { SliderState(value) }
+    state.value = value
+    Slider(
+        state, move, Modifier.fillMaxWidth().labelled(name), onValueChangeFinished = done,
+        thumb = { Box(Modifier.size(28.dp).shadow(3.dp, CircleShape).background(Color.White, CircleShape).padding(4.dp).background(thumb, CircleShape)) },
+        track = { Box(Modifier.fillMaxWidth().height(12.dp).background(Brush.horizontalGradient(colours), Pill)) },
+    )
 }
 
 /** A name and its value, on two lines when they do not fit on one. */
@@ -133,7 +239,7 @@ private fun SyncCard(lastSyncAt: Long?, nav: Nav) = Section(stringResource(R.str
         ?: summary?.let { stringResource(R.string.sync_summary, it.itemsStored, it.articlesOk, it.imagesStored) }
     if (line != null) Text(line, color = palette.muted, style = Type.caption)
     if (!sync.running && summary != null && summary.feedsFailed > 0) {
-        Text(pluralStringResource(R.plurals.sync_failed, summary.feedsFailed, summary.feedsFailed), color = palette.link, style = Type.caption)
+        Text(pluralStringResource(R.plurals.sync_failed, summary.feedsFailed, summary.feedsFailed), color = palette.danger, style = Type.caption)
     }
 }
 
@@ -154,13 +260,33 @@ fun retentionFrom(typed: List<String>, stored: Retention): Retention =
 
 fun textsOf(retention: Retention): List<String> = limits.map { "${it.get(retention)}" }
 
+private fun Nav.keep(app: App, resources: Resources, next: Retention) = save {
+    val evicted = app.setRetention(next)
+    say(
+        if (evicted == 0) resources.getString(R.string.settings_retention_saved)
+        else resources.getQuantityString(R.plurals.settings_retention_evicted, evicted, evicted),
+    )
+}
+
 @Composable
-private fun RetentionCard(stored: Retention, nav: Nav) = Section(stringResource(R.string.settings_retention)) {
+private fun DaysCard(stored: Retention, nav: Nav) = Section(stringResource(R.string.settings_retention)) {
+    val app = LocalContext.current.app
+    val resources = LocalResources.current
+    Choice(R.string.settings_retention_days) {
+        // The reader's own number too, when it is another one.
+        for (days in (listOf(7, 30, 90) + stored.maxAgeDays).distinct().sorted()) {
+            Chip("$days", days == stored.maxAgeDays, role = Role.RadioButton) { nav.keep(app, resources, stored.copy(maxAgeDays = days)) }
+        }
+    }
+    Text(stringResource(R.string.settings_retention_about), color = palette.muted, style = Type.caption)
+}
+
+@Composable
+private fun LimitsCard(stored: Retention, nav: Nav) = Section(stringResource(R.string.settings_limits)) {
     val app = LocalContext.current.app
     val resources = LocalResources.current
     var typed by rememberSaveable(stored) { mutableStateOf(textsOf(stored)) }
     val usual = Retention()
-    Text(stringResource(R.string.settings_retention_about), color = palette.muted, style = Type.caption)
     limits.forEachIndexed { index, limit ->
         FlowRow(
             Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.CenterVertically,
@@ -181,55 +307,42 @@ private fun RetentionCard(stored: Retention, nav: Nav) = Section(stringResource(
     }
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         val next = retentionFrom(typed, stored)
-        Action(stringResource(R.string.settings_retention_save), look = Look.PRIMARY, enabled = next != stored) {
-            nav.save {
-                val evicted = app.setRetention(next)
-                nav.say(
-                    if (evicted == 0) resources.getString(R.string.settings_retention_saved)
-                    else resources.getQuantityString(R.plurals.settings_retention_evicted, evicted, evicted),
-                )
-            }
-        }
+        Action(stringResource(R.string.settings_retention_save), look = Look.PRIMARY, enabled = next != stored) { nav.keep(app, resources, next) }
         Action(stringResource(R.string.settings_retention_reset)) { typed = textsOf(usual) }
     }
 }
 
-private class Disk(val used: Long?, val free: Long)
-
-private fun diskOf(context: Context): Disk {
-    val used = try {
+/** Null when Android does not say. */
+private fun usedBy(context: Context): Long? =
+    try {
         val stats = context.getSystemService(StorageStatsManager::class.java).queryStatsForUid(StorageManager.UUID_DEFAULT, Process.myUid())
         stats.dataBytes
     } catch (e: Exception) {
         Log.w("Edicola", "Storage could not be measured", e)
         null
     }
-    return Disk(used, context.filesDir.usableSpace)
-}
 
 @Composable
 private fun StorageCard(nav: Nav) = Section(stringResource(R.string.settings_storage)) {
     val context = LocalContext.current
     val app = context.app
     val usage by app.store.usage.collectAsStateWithLifecycle(null)
-    val disk by produceState<Disk?>(null, usage) { value = withContext(Dispatchers.IO) { diskOf(app) } }
+    val used by produceState<Long?>(null, usage) { value = withContext(Dispatchers.IO) { usedBy(app) } }
     fun size(bytes: Long) = Formatter.formatShortFileSize(context, bytes)
 
     Text(stringResource(R.string.settings_storage_about), color = palette.muted, style = Type.caption)
-    disk?.let { disk ->
-        disk.used?.let { Fact(stringResource(R.string.settings_storage_used), size(it)) }
-        Fact(stringResource(R.string.settings_storage_free), size(disk.free))
-    }
+    used?.let { Fact(stringResource(R.string.settings_storage_used), size(it)) }
     usage?.let {
-        Fact(stringResource(R.string.settings_storage_table_items), "${it.items}")
+        Fact(stringResource(R.string.settings_storage_table_articles), "${it.articles}")
         Fact(stringResource(R.string.settings_storage_saved_items), "${it.savedItems}")
-        Fact(stringResource(R.string.settings_storage_table_articles), "${it.articles} · ${size(it.articleBytes)}")
-        Fact(stringResource(R.string.settings_storage_table_images), "${it.images} · ${size(it.imageBytes)}")
     }
     HorizontalDivider(color = palette.hairline)
-    Danger(R.string.settings_storage_clear, R.string.settings_storage_clear_hint, R.string.settings_storage_clear_confirm) {
+    Danger(
+        R.string.settings_storage_clear, R.string.settings_storage_clear_hint, R.string.settings_storage_clear_confirm, Look.PLAIN,
+        R.string.settings_storage_clear_saved,
+    ) { savedToo ->
         nav.save {
-            app.clearContent()
+            app.clearContent(savedToo)
             nav.say(R.string.settings_storage_clear_done)
         }
     }
@@ -241,23 +354,35 @@ private fun StorageCard(nav: Nav) = Section(stringResource(R.string.settings_sto
     }
 }
 
-/** What cannot be undone asks first. */
+/** What cannot be undone asks first, and may offer to do [more]. */
 @Composable
-private fun Danger(name: Int, hint: Int, question: Int, action: () -> Unit) {
+private fun Danger(name: Int, hint: Int, question: Int, look: Look = Look.DANGER, more: Int? = null, action: (Boolean) -> Unit) {
     var asking by rememberSaveable { mutableStateOf(false) }
+    var also by rememberSaveable(asking) { mutableStateOf(false) }
     Text(stringResource(hint), color = palette.muted, style = Type.caption)
-    Action(stringResource(name), look = Look.DANGER) { asking = true }
+    Action(stringResource(name), look = look) { asking = true }
     if (asking) {
         AlertDialog(
             { asking = false }, shape = CardShape, containerColor = palette.card, textContentColor = palette.text,
             confirmButton = {
                 Action(stringResource(name), look = Look.DANGER) {
                     asking = false
-                    action()
+                    action(also)
                 }
             },
             dismissButton = { Action(stringResource(R.string.pubs_add_cancel)) { asking = false } },
-            text = { Text(stringResource(question), style = Type.body) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(stringResource(question), style = Type.body)
+                    if (more != null) Row(
+                        Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(also, role = Role.Checkbox) { also = it },
+                        Arrangement.spacedBy(12.dp), Alignment.CenterVertically,
+                    ) {
+                        Checkbox(also, null, colors = CheckboxDefaults.colors(palette.accent, palette.muted, AccentInk))
+                        Text(stringResource(more), style = Type.body)
+                    }
+                }
+            },
         )
     }
 }

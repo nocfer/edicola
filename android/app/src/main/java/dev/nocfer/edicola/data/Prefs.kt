@@ -2,7 +2,9 @@ package dev.nocfer.edicola.data
 
 import android.content.Context
 import androidx.core.content.edit
+import dev.nocfer.edicola.domain.ACCENT_CHOICES
 import dev.nocfer.edicola.domain.Retention
+import dev.nocfer.edicola.domain.WHITE
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -17,6 +19,8 @@ enum class ViewMode { LIST, FEED }
  */
 data class Settings(
     val theme: Theme = Theme.SYSTEM,
+    /** RGB, as chosen. */
+    val accent: Int = ACCENT_CHOICES.first(),
     val viewMode: ViewMode = ViewMode.FEED,
     val nations: List<String>? = null,
     val retention: Retention = Retention(),
@@ -36,6 +40,7 @@ class Prefs(context: Context) {
         prefs.edit {
             clear()
             putString("theme", next.theme.name)
+            putInt("accent", next.accent)
             putString("viewMode", next.viewMode.name)
             next.nations?.let { putString("nations", it.joinToString(",")) }
             putInt("maxAgeDays", next.retention.maxAgeDays)
@@ -52,6 +57,7 @@ class Prefs(context: Context) {
         val usual = Retention()
         return Settings(
             theme = Theme.entries.find { it.name == prefs.getString("theme", null) } ?: Theme.SYSTEM,
+            accent = prefs.getInt("accent", ACCENT_CHOICES.first()) and WHITE,
             viewMode = ViewMode.entries.find { it.name == prefs.getString("viewMode", null) } ?: ViewMode.FEED,
             nations = prefs.getString("nations", null)?.split(',')?.filter { it.isNotEmpty() }?.ifEmpty { null },
             retention = Retention(

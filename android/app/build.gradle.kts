@@ -51,6 +51,8 @@ android {
 
 ksp { arg("room.schemaLocation", "$projectDir/schemas") }
 
+composeCompiler { stabilityConfigurationFiles.add(layout.projectDirectory.file("compose-stability.conf")) }
+
 dependencies {
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)
@@ -64,7 +66,6 @@ dependencies {
     implementation(libs.core.ktx)
     implementation(libs.room.runtime)
     ksp(libs.room.compiler)
-    implementation(libs.work.runtime)
     implementation(libs.serialization.json)
     implementation(libs.jsoup)
     implementation(libs.okhttp)

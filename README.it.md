@@ -72,8 +72,7 @@ worker mette in cache i file dell'app al primo caricamento, installata o no.
 ## L'app Android
 
 C'è anche un'app Android nativa, in [`android/`](android/), con le stesse
-funzioni e lo stesso catalogo. Parla con gli editori senza nessun proxy e può
-sincronizzare in background. Richiede Android 13 o successivo. Per installarla,
+funzioni e lo stesso catalogo. Parla con gli editori senza nessun proxy. Richiede Android 13 o successivo. Per installarla,
 aggiungi questo repository in F-Droid (Impostazioni > Repository > +) e poi
 cerca Edicola:
 
@@ -176,9 +175,8 @@ non richiedono modifiche al codice.
 
 ## Contribuire
 
-In [CONTRIBUTING.md](CONTRIBUTING.md) ci sono i cinque controlli obbligatori,
-la regola del fixture prima della correzione e le convenzioni da leggere prima
-del primo commit. Le decisioni di architettura sono in
+In [AGENTS.md](AGENTS.md) ci sono i controlli obbligatori e le convenzioni, in
+[CONTRIBUTING.md](CONTRIBUTING.md) come proporre una modifica. Le decisioni di architettura sono in
 [docs/adr/](docs/adr/), il vocabolario in cui è scritta l'app in
 [CONTEXT.md](CONTEXT.md).
 

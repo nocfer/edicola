@@ -4,7 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -41,8 +41,8 @@ fun SavedScreen(nav: Nav) {
     }
     val state = rememberLazyListState()
     OnTabAgain(nav) { state.animateScrollToItem(0) }
-    LazyColumn(Modifier.fillMaxSize(), state, padding, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        item("header") { Header(stringResource(R.string.saved_title)) }
+    LazyColumn(Modifier.fillMaxSize(), state, padding) {
+        item("header") { Header(stringResource(R.string.saved_title), Modifier.padding(bottom = 8.dp)) }
         if (items.isEmpty()) {
             item("empty") {
                 Notice("${stringResource(R.string.saved_empty)} ${stringResource(R.string.saved_empty_body)}") {
@@ -52,22 +52,20 @@ fun SavedScreen(nav: Nav) {
             return@LazyColumn
         }
         item("count") {
-            Text(pluralStringResource(R.plurals.saved_count, items.size, items.size), color = palette.muted, style = Type.caption)
+            Text(pluralStringResource(R.plurals.saved_count, items.size, items.size), Modifier.padding(bottom = 12.dp), color = palette.muted, style = Type.caption)
         }
-        items(items, { it.first.id }) { (item, publication) ->
+        itemsIndexed(items, { _, it -> it.first.id }) { index, (item, publication) ->
             val at = ago(item.savedAt ?: item.publishedAt)
             ItemCard(
                 publication, stringResource(R.string.saved_saved_when, at), item.title, oneLine(item.summaryText), pictureFor(item.thumbnailUrl),
                 item.read, item.summaryOnly, stringResource(R.string.saved_card_aria, item.title, publication, at), Modifier.animateItem(),
+                first = index == 0, last = index == items.lastIndex,
                 below = {
                     SmallAction(
                         stringResource(R.string.saved_unsave), stringResource(R.string.saved_unsave_aria, item.title),
-                        Modifier.padding(start = 16.dp, bottom = 8.dp),
+                        Modifier.padding(start = 12.dp, bottom = 4.dp),
                     ) {
-                        nav.save {
-                            app.store.setSaved(item.id, false)
-                            nav.say(R.string.saved_unsaved_toast)
-                        }
+                        nav.toggleSaved(app.store, item.id, true, item.savedAt ?: item.publishedAt)
                     }
                 },
             ) { nav.open(Reader(item.id)) }

@@ -71,8 +71,7 @@ service worker caches its own files on the first load regardless.
 ## The Android app
 
 There is also a native Android app, in [`android/`](android/), with the same
-features and the same Catalog. It talks to publishers without any Proxy and can
-Sync in the background. It needs Android 13 or later. To install it, add this
+features and the same Catalog. It talks to publishers without any Proxy. It needs Android 13 or later. To install it, add this
 repository in F-Droid (Settings > Repositories > +), then search for Edicola:
 
 ```
@@ -166,8 +165,8 @@ CI before it merges. New Nations are welcome and need no code change.
 
 ## Contributing
 
-[CONTRIBUTING.md](CONTRIBUTING.md) has the five gates, the fixture-first rule
-for parser bugs, and the conventions worth reading before the first commit.
+[AGENTS.md](AGENTS.md) has the gates and the conventions, and
+[CONTRIBUTING.md](CONTRIBUTING.md) how to propose a change.
 Architectural decisions are recorded in [docs/adr/](docs/adr/); the vocabulary
 this app is written in is in [CONTEXT.md](CONTEXT.md).
 

@@ -386,6 +386,18 @@ class SyncTest {
         assertEquals(4, images.listFiles()!!.size)
     }
 
+    @Test fun freeingSpaceKeepsWhatIsSaved() = runBlocking {
+        enable(bbc)
+        sync(web(bbc to bbcFeed, article = longArticle))
+        val kept = rows().first().id
+        store.setSaved(kept, true)
+        store.freeSpace()
+        val usage = store.usage.first()
+        assertEquals(listOf(kept), rows().map { it.id })
+        // All four pictures are in the Article that stays.
+        assertEquals(listOf(1, 4, 4), listOf(usage.articles, usage.images, images.listFiles()!!.size))
+    }
+
     @Test fun clearingKeepsThePublications() = runBlocking {
         enable(bbc)
         sync(web(bbc to bbcFeed, article = longArticle))
@@ -413,8 +425,11 @@ class SyncTest {
 
         store.markSeen(a.id)
         assertEquals(mapOf("ansa" to 3, "bbc-news" to 4), store.unreadCounts.first())
-        assertEquals(3, store.markPublicationRead("ansa"))
-        assertEquals(0, store.markPublicationRead("ansa"))
+        val changed = store.markAllRead("ansa")
+        assertEquals(3, changed.size)
+        assertEquals(0, store.markAllRead("ansa").size)
+        store.markUnread(changed)
+        assertEquals(changed.toSet(), store.markAllRead("ansa").toSet())
         assertEquals(mapOf("bbc-news" to 4), store.unreadCounts.first())
         assertTrue(store.item(a.id).first()!!.saved)
 
