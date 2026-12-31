@@ -2,8 +2,6 @@ package dev.nocfer.edicola
 
 import android.app.LocaleManager
 import android.os.Looper
-import androidx.work.Configuration
-import androidx.work.WorkManager
 import dev.nocfer.edicola.data.STALE_MS
 import dev.nocfer.edicola.data.Theme
 import dev.nocfer.edicola.data.ViewMode
@@ -35,11 +33,7 @@ class AppTest {
         assertEquals("Oggi" to Locale.ITALY, app.getString(R.string.nav_today) to app.locale)
         assertEquals(ViewMode.FEED, settings.viewMode)
         assertEquals(app.catalog.publications.size, app.store.publications.first().size)
-        // On a device its own provider does this before the App starts. Robolectric runs no such providers.
-        WorkManager.initialize(app, Configuration.Builder().build())
         Robolectric.buildActivity(MainActivity::class.java).setup()
-        val background = WorkManager.getInstance(app).getWorkInfosForUniqueWork("sync").get()
-        assertEquals(1, background.size)
         val sync = app.syncer.sync()
         // This is the main thread, which the Sync comes back to.
         while (!sync.isCompleted) shadowOf(Looper.getMainLooper()).idle()

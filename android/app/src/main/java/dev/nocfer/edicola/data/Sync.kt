@@ -160,7 +160,8 @@ private suspend fun Store.fetchArticle(
         if (left <= 0) break
         try {
             val bytes = fetcher.image(url, left)
-            images += ImageBytes(url, bytes)
+            // What was downloaded counts, not what is left of it, so shrinking does not mean more traffic.
+            images += ImageBytes(url, shrink(bytes))
             left -= bytes.size
         } catch (_: FetchException) {
             // An Article with one picture less still reads.

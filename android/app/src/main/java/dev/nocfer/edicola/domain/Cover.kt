@@ -42,4 +42,20 @@ fun logoCandidates(publication: Publication): List<String> = listOfNotNull(
 fun coverIndexFor(publicationId: String): Int = (fnv1a(publicationId).toLong(16) % COVER_COLOURS).toInt() + 1
 
 /** The photo of an Item, or null when it gets a Cover: its Publication's colour and monogram. */
-fun pictureFor(thumbnailUrl: String?): String? = thumbnailUrl?.takeIf { it.startsWith("http") }
+fun pictureFor(thumbnailUrl: String?): String? = thumbnailUrl?.takeIf { it.startsWith("http") }?.let {
+    // The BBC's Feed names a copy 240 pixels wide, a blur across a phone. The same address has larger ones.
+    if (it.startsWith(BBC_SMALL)) it.replaceFirst("/240/", "/800/") else it
+}
+
+private const val BBC_SMALL = "https://ichef.bbci.co.uk/ace/standard/240/"
+
+/**
+ * Where to get [url] in a size for a phone, from a publisher whose server makes one. The Independent links
+ * the photographer's original, 2 to 4 MB, and the BBC some of up to 3840 pixels.
+ */
+fun lighterPicture(url: String): String = when {
+    url.startsWith("https://static.independent.co.uk/") && '?' !in url -> "$url?width=1200&auto=webp"
+    else -> BBC_WIDTH.find(url)?.takeIf { it.groupValues[2].toInt() > 1024 }?.let { url.replaceRange(it.range, "${it.groupValues[1]}1024/") } ?: url
+}
+
+private val BBC_WIDTH = Regex("^(https://ichef\\.bbci\\.co\\.uk/ace/standard/)(\\d{1,5})/")

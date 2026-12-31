@@ -7,13 +7,8 @@ and everything already fetched reads with no connection. Vocabulary lives in
 architectural decision is recorded in `docs/adr/` — read the ones touching your
 area before editing, and flag a conflict instead of silently overriding.
 
-**The conventions are written down twice.** This file and `CONTRIBUTING.md`
-describe the same gates, the same CSS rules and the same test guarantees for two
-different readers, so changing one of those behaviours means editing **both** in
-the same commit. Review once found `CONTRIBUTING.md` still telling contributors
-to hunt duplicate CSS selectors by hand because "no gate catches this", one
-commit after a gate started catching it. Grep `CONTRIBUTING.md` for whatever you
-just changed here, and the reverse.
+`CONTRIBUTING.md` holds only what this file does not say. Write a convention in one
+of the two, never both.
 
 The skeleton, tooling and conventions are inherited from
 [SkyHue](https://github.com/nocfer/skyhue). When in doubt about a convention,
@@ -281,7 +276,7 @@ PWA. ADR-0014 lists what differs and why.
   It is skipped otherwise. Compare with `test/qa-baseline.json`.
 - **Release:** write what is new in `nocfer/fdroid` under
   `metadata/dev.nocfer.edicola/<language>/changelogs/<version code>.txt`, then
-  push a tag such as `v1.0.1` (version code 10001). `release-android.yml` signs
+  push a tag such as `v1.1.0` (version code 10100). `release-android.yml` signs
   the app and publishes it on GitHub and F-Droid. The signing key is a secret of
   the repository and never a file in it.
 

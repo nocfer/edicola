@@ -7,6 +7,7 @@ import android.icu.text.DisplayContext
 import android.icu.text.RelativeDateTimeFormatter
 import android.icu.util.ULocale
 import android.os.Bundle
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -16,6 +17,7 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -24,21 +26,28 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -50,8 +59,6 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.unit.Density
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
@@ -61,6 +68,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.unit.dp
@@ -80,18 +88,30 @@ val MEASURE = 720.dp
 /** Room for a floating bar and the space around it. */
 private val BAR = 88.dp
 
+/** The same for a bar at the side. */
+private val RAIL = 120.dp
+
+@Composable
+private fun windowWidth(): Dp = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() }
+
+/** A tablet, an open foldable or a phone on its side: the bar stands at the side, where it covers nothing. */
+val isWide: Boolean @Composable get() = windowWidth() >= 600.dp
+
+/** The bars and the notch, and not the keyboard: it moves on every frame, and `imePadding` follows it without a redraw. */
+val screenEdges: WindowInsets @Composable get() = WindowInsets.systemBars.union(WindowInsets.displayCutout)
+
 /** The space around a screen's content: the edges of the display, the bar below, and the middle of a wide one. */
 @Composable
 fun screenPadding(measure: Dp = MEASURE): PaddingValues {
-    val edges = WindowInsets.safeDrawing.asPaddingValues()
+    val edges = screenEdges.asPaddingValues()
     val direction = LocalLayoutDirection.current
-    val width = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() }
-    val side = ((width - measure) / 2).coerceAtLeast(16.dp)
+    val wide = isWide
+    val side = ((windowWidth() - measure) / 2).coerceAtLeast(16.dp)
     return PaddingValues(
-        start = maxOf(side, edges.calculateStartPadding(direction) + 16.dp),
+        start = maxOf(side, edges.calculateStartPadding(direction) + if (wide) RAIL else 16.dp),
         end = maxOf(side, edges.calculateEndPadding(direction) + 16.dp),
         top = edges.calculateTopPadding() + 16.dp,
-        bottom = edges.calculateBottomPadding() + BAR,
+        bottom = edges.calculateBottomPadding() + if (wide) 16.dp else BAR,
     )
 }
 
@@ -116,7 +136,7 @@ fun OfflineTag(modifier: Modifier = Modifier) = Text(
 
 @Composable
 fun Card(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) = Column(
-    modifier.fillMaxWidth().clip(CardShape).background(palette.card).border(1.dp, palette.hairline, CardShape), content = content,
+    modifier.fillMaxWidth().clip(CardShape).background(palette.card), content = content,
 )
 
 /** A card with a heading in small capitals. */
@@ -147,34 +167,28 @@ fun Action(
     val ink = when (look) {
         Look.PRIMARY -> AccentInk
         Look.PLAIN -> palette.text
-        Look.DANGER -> palette.link
+        Look.DANGER -> palette.danger
     }
     val fill = when (look) {
         Look.PRIMARY -> palette.accent
         Look.PLAIN -> palette.chip
         Look.DANGER -> Color.Transparent
     }
-    val line = when (look) {
-        Look.PRIMARY -> null
-        Look.PLAIN -> palette.hairline
-        Look.DANGER -> palette.accent
-    }
     TextButton(
         onClick, modifier.heightIn(min = 48.dp), enabled, shape,
         ButtonDefaults.textButtonColors(fill, ink, fill.copy(alpha = fill.alpha * .55f), ink.copy(alpha = .55f)),
-        border = line?.let { BorderStroke(1.dp, it) }, contentPadding = PaddingValues(16.dp, 8.dp),
+        border = if (look == Look.DANGER) BorderStroke(1.dp, palette.danger.copy(alpha = .5f)) else null, contentPadding = PaddingValues(16.dp, 8.dp),
     ) {
         if (icon != null) Icon(icon, null, Modifier.padding(end = 8.dp).size(20.dp))
         Text(text, style = Type.strong, textAlign = TextAlign.Center)
     }
 }
 
-/** A small button inside a card, with a full touch target. */
+/** A quiet button, only its words, with a full touch target. */
 @Composable
 fun SmallAction(text: String, label: String, modifier: Modifier = Modifier, onClick: () -> Unit) = Surface(
-    onClick, modifier.labelled(label), shape = Pill, color = Color.Transparent, contentColor = palette.muted,
-    border = BorderStroke(1.dp, palette.hairline),
-) { Text(text, Modifier.padding(12.dp, 6.dp), style = Type.caption) }
+    onClick, modifier.labelled(label), shape = Pill, color = Color.Transparent, contentColor = palette.link,
+) { Text(text, Modifier.padding(4.dp, 6.dp), style = Type.captionStrong) }
 
 @Composable
 fun IconAction(icon: ImageVector, label: String, modifier: Modifier = Modifier, tint: Color = palette.text, onClick: () -> Unit) =
@@ -185,25 +199,27 @@ fun IconAction(icon: ImageVector, label: String, modifier: Modifier = Modifier, 
 /** One of a few choices, or one that is on or off. */
 @Composable
 fun Chip(text: String, on: Boolean, modifier: Modifier = Modifier, role: Role = Role.Checkbox, onClick: () -> Unit) = Box(
-    modifier.defaultMinSize(48.dp, 48.dp).clip(Pill).background(if (on) palette.text else palette.chip)
-        .border(1.dp, palette.hairline, Pill).toggleable(on, role = role) { onClick() }.padding(16.dp, 8.dp),
+    modifier.defaultMinSize(48.dp, 48.dp).clip(Pill).background(if (on) palette.accent else palette.chip)
+        .toggleable(on, role = role) { onClick() }.padding(16.dp, 8.dp),
     Alignment.Center,
-) { Text(text, color = if (on) palette.bg else palette.text, style = Type.captionStrong) }
+) { Text(text, color = if (on) AccentInk else palette.text, style = Type.captionStrong) }
 
 /** How many are Unread. */
 @Composable
-fun Count(count: Int, modifier: Modifier = Modifier, fill: Color = palette.accent, ink: Color = AccentInk) = Box(
+fun Count(count: Int, modifier: Modifier = Modifier, fill: Color = palette.tint, ink: Color = palette.link) = Box(
     modifier.defaultMinSize(20.dp, 20.dp).background(fill, Pill).padding(horizontal = 5.dp), Alignment.Center,
 ) { Text("$count", color = ink, style = Type.tab) }
 
+/** Says that there is no full Article to open: a quiet line under the text, never on the picture. */
 @Composable
-fun SummaryOnlyTag(modifier: Modifier = Modifier, ink: Color = palette.muted, fill: Color = Color.Transparent) = Text(
-    stringResource(R.string.today_summary_only),
-    modifier.background(fill, Pill).border(1.dp, ink.copy(alpha = ink.alpha * .6f), Pill).padding(8.dp, 2.dp), ink, style = Type.tab,
-)
+fun SummaryOnlyNote(modifier: Modifier = Modifier, ink: Color = palette.muted) =
+    Row(modifier, Arrangement.spacedBy(6.dp), Alignment.CenterVertically) {
+        Icon(Icons.Summary, null, Modifier.size(16.dp), ink)
+        Text(stringResource(R.string.today_summary_only), color = ink, style = Type.captionStrong)
+    }
 
 @Composable
-fun UnreadDot(modifier: Modifier = Modifier) = Box(modifier.size(7.dp).background(palette.accent, CircleShape))
+fun UnreadDot(modifier: Modifier = Modifier) = Box(modifier.size(7.dp).background(palette.link, CircleShape))
 
 /** What a screen says when it has nothing to list, and the way on. */
 @Composable
@@ -218,25 +234,27 @@ fun Notice(text: String, modifier: Modifier = Modifier, action: @Composable () -
 
 /** The floating capsule: the tabs, and in the Reader its actions. */
 @Composable
-fun BoxScope.Bar(modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) = Row(
-    modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(16.dp).widthIn(max = 460.dp)
-        .shadow(if (palette.dark) 0.dp else 10.dp, Pill, ambientColor = Color(0x483C2814), spotColor = Color(0x483C2814))
-        .clip(Pill).background(palette.glass).border(1.dp, palette.hairline, Pill).padding(horizontal = 12.dp),
-    content = content,
-)
+fun BoxScope.Bar(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    val wide = isWide
+    val shape = if (wide) RoundedCornerShape(32.dp) else Pill
+    val place = modifier.align(if (wide) Alignment.CenterStart else Alignment.BottomCenter).windowInsetsPadding(screenEdges).padding(if (wide) 12.dp else 16.dp)
+        .shadow(if (palette.dark) 0.dp else 10.dp, shape, ambientColor = Color(0x4814171C), spotColor = Color(0x4814171C))
+        .clip(shape).background(palette.glass).border(1.dp, palette.hairline, shape).padding(4.dp)
+    if (wide) Column(place.width(IntrinsicSize.Max).verticalScroll(rememberScrollState())) { content() } else Row(place) { content() }
+}
 
 @Composable
-fun RowScope.BarItem(icon: ImageVector, text: String, color: Color, modifier: Modifier) {
+fun BarItem(icon: ImageVector, text: String, selected: Boolean, modifier: Modifier) {
+    val color by animateColorAsState(if (selected) palette.link else palette.muted, label = "ink")
+    val fill by animateColorAsState(if (selected) palette.tint else palette.tint.copy(alpha = 0f), label = "fill")
     val density = LocalDensity.current
-    val large = density.fontScale > 1
     Column(
-        // Shares the width when the words are too long for it, as with the largest text sizes.
-        Modifier.weight(1f, fill = false).then(modifier).defaultMinSize(56.dp, 56.dp).padding(if (large) 4.dp else 10.dp, 6.dp),
+        Modifier.then(if (isWide) Modifier.fillMaxWidth() else Modifier).clip(Pill).background(fill).then(modifier).defaultMinSize(64.dp, 52.dp).padding(6.dp, 4.dp),
         Arrangement.Center, Alignment.CenterHorizontally,
     ) {
         Icon(icon, null, Modifier.size(24.dp), color)
         // Grows only as far as every label still fits whole, like Material's own navigation bar.
-        CompositionLocalProvider(LocalDensity provides Density(density.density, density.fontScale.coerceAtMost(1.1f))) {
+        CompositionLocalProvider(LocalDensity provides Density(density.density, density.fontScale.coerceAtMost(if (windowWidth() < 360.dp) 1f else 1.3f))) {
             Text(text, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis, style = Type.tab)
         }
     }

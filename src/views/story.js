@@ -27,8 +27,7 @@
 // `--scrim-ink`, defined once on bare `:root` and deliberately not redefined
 // for light, because `--accent-ink` text over a light scrim scores 1.6:1
 // against 14.6-15.6 over the dark one. The design has no light-theme Story
-// artboard and this is the answer to that gap, not an omission to fill in. See
-// .scratch/feed-view-mode/spec.md, "the finding that matters".
+// artboard and this is the answer to that gap, not an omission to fill in.
 //
 // **The player grows out of the ring that opened it, and the ring is a route
 // away.** By the time this panel exists Today has been unmounted, so there is

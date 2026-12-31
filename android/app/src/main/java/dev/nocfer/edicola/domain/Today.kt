@@ -163,3 +163,12 @@ fun oneLine(text: String, max: Int = SUMMARY_MAX_CHARS): String {
     val space = cut.lastIndexOf(' ')
     return (if (space > max * 0.6) cut.take(space) else cut).trimEnd { it.isSpace() || it in ",;:.-" } + "…"
 }
+
+/** The first Unread card after this Item, or else the first of all. Null when nothing is left. */
+fun nextUnread(cards: List<TodayCard>, itemId: String): TodayCard? {
+    val at = cards.indexOfFirst { it.id == itemId }
+    return (cards.drop(at + 1) + cards.take(maxOf(at, 0))).firstOrNull { !it.read && it.id != itemId }
+}
+
+/** At 200 words a minute, and never zero. */
+fun minutesToRead(words: Int): Int = maxOf(1, (words + 100) / 200)

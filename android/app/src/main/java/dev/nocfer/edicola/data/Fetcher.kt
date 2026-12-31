@@ -5,7 +5,13 @@ import dev.nocfer.edicola.domain.Failure
 import dev.nocfer.edicola.domain.FeedCandidate
 import dev.nocfer.edicola.domain.FeedParseException
 import dev.nocfer.edicola.domain.discoverFeeds
+import dev.nocfer.edicola.domain.lighterPicture
 import dev.nocfer.edicola.domain.parseFeed
+import java.io.IOException
+import java.io.InterruptedIOException
+import java.nio.charset.Charset
+import java.util.concurrent.TimeUnit
+import kotlin.coroutines.resumeWithException
 import kotlinx.coroutines.suspendCancellableCoroutine
 import okhttp3.Call
 import okhttp3.Callback
@@ -14,11 +20,6 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
 import okio.Buffer
-import java.io.IOException
-import java.io.InterruptedIOException
-import java.nio.charset.Charset
-import java.util.concurrent.TimeUnit
-import kotlin.coroutines.resumeWithException
 
 private const val MAX_TEXT_BYTES = 10L * 1024 * 1024
 private const val TOO_MANY_REQUESTS = 429
@@ -61,7 +62,7 @@ class Fetcher(client: OkHttpClient = OkHttpClient(), private val isOnline: () ->
     }
 
     /** An image of at most [maxBytes]. What it is comes from its bytes, because servers get the type wrong. */
-    suspend fun image(url: String, maxBytes: Long): ByteArray = fetch(url) {
+    suspend fun image(url: String, maxBytes: Long): ByteArray = fetch(lighterPicture(url)) {
         val bytes = it.readAtMost(maxBytes)
         val declared = it.body.contentType()?.type == "image"
         if (!declared && !looksLikeImage(bytes)) throw FetchException(Failure.BLOCKED, url, it.code)

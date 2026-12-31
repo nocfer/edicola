@@ -103,6 +103,13 @@ class ExtractTest {
         assertEquals(expected.joinToString("\n"), actual.joinToString("\n"))
     }
 
+    @Test fun theMenuAndTheLoginNotesAreNotTheArticle() {
+        val furniture = "<a href=\"#main-content\">Skip to content</a><ol data-button-nav=\"x\"><li><a href=\"/news\">Sections</a></li></ol>" +
+            "<div id=\"success-hint\"><h3>Thank you for registering</h3></div>"
+        val html = extractProse(furniture).html
+        for (text in listOf("Skip to content", "Sections", "registering")) assertFalse(text, text in html)
+    }
+
     @Test fun titlesAndBylines() {
         val bbc = extract("bbc-news-long-article.html", "https://www.bbc.com/news/articles/c0e3p1j7n3ro")
         assertTrue("Amazon cargo plane" in bbc.title)

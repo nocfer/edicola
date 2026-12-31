@@ -2,20 +2,15 @@ package dev.nocfer.edicola
 
 import android.app.Application
 import android.app.LocaleManager
+import android.app.job.JobScheduler
 import android.app.UiModeManager
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
+import android.os.Build
 import android.os.LocaleList
 import androidx.room.Room
-import androidx.work.Constraints
-import androidx.work.CoroutineWorker
-import androidx.work.ExistingPeriodicWorkPolicy
-import androidx.work.NetworkType
-import androidx.work.PeriodicWorkRequestBuilder
-import androidx.work.WorkManager
-import androidx.work.WorkerParameters
 import coil3.ImageLoader
 import coil3.PlatformContext
 import coil3.SingletonImageLoader
@@ -45,6 +40,9 @@ import dev.nocfer.edicola.domain.inferNations
 import dev.nocfer.edicola.domain.nationsOf
 import dev.nocfer.edicola.domain.parseCatalog
 import dev.nocfer.edicola.ui.pictureLoader
+import java.io.File
+import java.text.Collator
+import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
@@ -64,10 +62,6 @@ import kotlinx.coroutines.flow.transform
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.File
-import java.text.Collator
-import java.util.Locale
-import java.util.concurrent.TimeUnit
 
 /** A Sync writes many times a second, and Today reads all its Items each time: this often is enough. */
 private const val TODAY_EVERY_MS = 250L
@@ -146,6 +140,8 @@ class App : Application(), SingletonImageLoader.Factory {
     override fun onCreate() {
         super.onCreate()
         chooseFirstNations()
+        // Version 1.0 had a Sync every twelve hours, and Android would still try to start it.
+        getSystemService(JobScheduler::class.java).run { if (Build.VERSION.SDK_INT >= 34) cancelInAllNamespaces() else cancelAll() }
     }
 
     override fun newImageLoader(context: PlatformContext): ImageLoader = pictureLoader(this)
@@ -175,19 +171,19 @@ class App : Application(), SingletonImageLoader.Factory {
         )
     }
 
-    /** For the Activity, when the reader opens the app. The background Sync then goes on without it. */
-    fun keepSyncing() {
-        val everyTwelveHours = PeriodicWorkRequestBuilder<SyncWorker>(12, TimeUnit.HOURS)
-            .setConstraints(Constraints(requiredNetworkType = NetworkType.CONNECTED)).build()
-        WorkManager.getInstance(this)
-            .enqueueUniquePeriodicWork("sync", ExistingPeriodicWorkPolicy.KEEP, everyTwelveHours)
-    }
-
     /** Null when the last Sync is recent enough. */
     fun syncIfStale(): Deferred<SyncSummary>? {
         val age = System.currentTimeMillis() - (prefs.settings.value.lastSyncAt ?: 0)
         // Below zero the clock was set back, and the stamp says nothing.
         return if (age in 0 until STALE_MS) null else syncer.sync()
+    }
+
+    /** For a reader who would rather not choose: the newspapers of their Nations, all in one Sync. */
+    suspend fun startWithNewspapers() {
+        val nations = prefs.settings.value.nations.orEmpty()
+        val newspapers = store.publications.first().filter { it.publication.category == "news" && it.publication.country in nations }
+        newspapers.forEach { store.setEnabled(it, true) }
+        syncer.sync(newspapers.mapTo(HashSet()) { it.publication.id })
     }
 
     /** Switches a Publication, and fetches it at once when it is on. True when a Sync started. */
@@ -245,9 +241,9 @@ class App : Application(), SingletonImageLoader.Factory {
         return if (before.shrinksTo(after)) syncer.alone { store.evict(after) } else 0
     }
 
-    /** Deletes all content, and keeps the Publications and the settings. */
-    suspend fun clearContent() = syncer.alone(cancel = true) {
-        store.clearContent()
+    /** Deletes the content, with the Saved Items or without, and keeps the Publications and the settings. */
+    suspend fun clearContent(savedToo: Boolean) = syncer.alone(cancel = true) {
+        if (savedToo) store.clearContent() else store.freeSpace()
         forgetWhatWasFetched()
         prefs.update { it.copy(lastSyncAt = null) }
     }
@@ -272,10 +268,3 @@ class App : Application(), SingletonImageLoader.Factory {
 }
 
 val Context.app get() = applicationContext as App
-
-class SyncWorker(context: Context, parameters: WorkerParameters) : CoroutineWorker(context, parameters) {
-    override suspend fun doWork(): Result {
-        applicationContext.app.syncIfStale()?.await()
-        return Result.success()
-    }
-}
