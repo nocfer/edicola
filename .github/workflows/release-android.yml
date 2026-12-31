@@ -1,0 +1,23 @@
+name: Release the Android app
+# Push a tag such as v1.0 or v1.0.1 to build the signed app, publish it as a GitHub release and add it to F-Droid.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    uses: nocfer/fdroid/.github/workflows/release-app.yml@main
+    with:
+      name: Edicola
+      file: edicola
+      app-id: dev.nocfer.edicola
+      key-alias: edicola
+      certificate: f17efc7eb0d72ea063dca0366976f38c2796de4cf234c1684246bde5c9b362da
+      directory: android
+    secrets:
+      KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+      KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+      FDROID_DEPLOY_KEY: ${{ secrets.FDROID_DEPLOY_KEY }}

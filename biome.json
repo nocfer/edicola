@@ -5,6 +5,7 @@
     "includes": [
       "**",
       "!**/*.zip",
+      "!!**/android",
       "!src/fonts",
       "!docs/designs",
       "!**/*.css",

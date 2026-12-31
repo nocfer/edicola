@@ -1,0 +1,4 @@
+<!-- A Custom Publication, and the images of some Articles, may be on a site that has no https. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

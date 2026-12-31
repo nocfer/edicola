@@ -1,0 +1,256 @@
+<resources>
+    <!-- app -->
+    <string name="app_offline">Offline</string>
+    <string name="app_save">Salva</string>
+    <string name="app_saved">Salvato</string>
+    <string name="app_share">Condividi</string>
+    <string name="app_saved_toast">Salvato. Questo titolo e il suo articolo non vengono mai rimossi.</string>
+    <string name="app_unsaved_toast">Rimosso dai salvati.</string>
+
+    <!-- nav -->
+    <string name="nav_today">Oggi</string>
+    <string name="nav_saved">Salvati</string>
+    <string name="nav_publications">Testate</string>
+    <string name="nav_settings">Impostazioni</string>
+
+    <!-- today -->
+    <string name="today_title">Oggi</string>
+    <string name="today_placeholder">Ancora niente qui. Attiva qualche testata per riempire la tua edicola.</string>
+    <string name="today_choose_publications">Scegli le testate</string>
+    <string name="today_loading">Apertura dell\'edicola…</string>
+    <string name="today_retry">Riprova</string>
+    <string name="today_never_synced">Le tue testate sono attive. Aggiorna per scaricare i primi titoli.</string>
+    <string name="today_offline_empty">Sei offline e non è ancora stato scaricato nulla. Collegati una volta e l\'edicola si riempie.</string>
+    <string name="today_empty">Nell\'ultimo aggiornamento non è arrivato nulla. Riprova più tardi.</string>
+    <string name="today_all_failed">Nessuna testata ha risposto all\'ultimo aggiornamento: non è una giornata povera di notizie. Controlla la connessione. In Testate trovi che cosa non ha funzionato per ognuna.</string>
+    <plurals name="today_empty_filter">
+        <item quantity="one">Niente da %1$s nell\'ultimo giorno.</item>
+        <item quantity="many">Niente da %1$s negli ultimi %2$d giorni.</item>
+        <item quantity="other">Niente da %1$s negli ultimi %2$d giorni.</item>
+    </plurals>
+    <string name="today_today">Oggi</string>
+    <string name="today_yesterday">Ieri</string>
+    <string name="today_all">Tutte</string>
+    <string name="today_refresh">Aggiorna</string>
+    <string name="today_filter_to">Mostra solo %1$s</string>
+    <string name="today_filter_all">Mostra tutte le testate</string>
+    <string name="today_unread_count">%1$d da leggere</string>
+    <string name="today_unread">Da leggere</string>
+    <string name="today_more_aria">Altre azioni per %1$s</string>
+    <string name="today_mark_all_read">Segna tutto come letto</string>
+    <string name="today_marked_all_read">%1$s: tutto segnato come letto.</string>
+    <string name="today_summary_only">Solo sommario</string>
+    <string name="today_refreshing">Aggiornamento…</string>
+    <plurals name="today_bounded">
+        <item quantity="one">Oggi conserva l\'ultimo giorno. I titoli più vecchi restano sulla loro testata.</item>
+        <item quantity="many">Oggi conserva gli ultimi %1$d giorni. I titoli più vecchi restano sulla loro testata.</item>
+        <item quantity="other">Oggi conserva gli ultimi %1$d giorni. I titoli più vecchi restano sulla loro testata.</item>
+    </plurals>
+    <string name="today_card_aria">%1$s — %2$s, %3$s</string>
+    <string name="today_view_mode">Come si vede Oggi</string>
+    <string name="today_view_list_aria">Mostra Oggi come elenco</string>
+    <string name="today_view_feed_aria">Mostra Oggi come feed</string>
+    <string name="today_rings">Testate</string>
+    <string name="today_ring_unseen">%1$s: titoli da leggere ancora da sfogliare</string>
+    <string name="today_ring_seen">%1$s: tutti i titoli da leggere già sfogliati</string>
+    <string name="today_ring_none">%1$s: niente da leggere</string>
+    <string name="today_show_all">Mostra tutte le testate</string>
+    <string name="today_save_aria">Salva %1$s</string>
+    <string name="today_unsave_aria">Rimuovi %1$s dai salvati</string>
+    <string name="today_share_aria">Condividi %1$s</string>
+    <string name="today_original_aria">Apri %1$s su %2$s</string>
+    <string name="today_caught_up">Hai letto tutto</string>
+    <plurals name="today_caught_up_days">
+        <item quantity="one">mostra l\'ultimo giorno</item>
+        <item quantity="many">mostra gli ultimi %1$d giorni</item>
+        <item quantity="other">mostra gli ultimi %1$d giorni</item>
+    </plurals>
+    <string name="today_covers_stand_in">Le copertine sostituiscono le foto non salvate. Ogni titolo qui sotto è leggibile.</string>
+
+    <!-- story -->
+    <string name="story_close">Chiudi</string>
+    <string name="story_previous">Riquadro precedente</string>
+    <string name="story_next">Riquadro successivo</string>
+    <string name="story_position">Riquadro %1$d di %2$d</string>
+    <string name="story_read">Leggi</string>
+    <string name="story_read_summary">Leggi il sommario e apri l\'originale</string>
+    <string name="story_end_title">Questo è l\'ultimo riquadro</string>
+    <plurals name="story_end_body">
+        <item quantity="one">Un riquadro da %2$s, sfogliato. Niente viene segnato come letto finché non lo apri nel lettore.</item>
+        <item quantity="many">%1$d riquadri da %2$s, tutti sfogliati. Niente viene segnato come letto finché non lo apri nel lettore.</item>
+        <item quantity="other">%1$d riquadri da %2$s, tutti sfogliati. Niente viene segnato come letto finché non lo apri nel lettore.</item>
+    </plurals>
+    <string name="story_back_to_today">Torna a Oggi</string>
+    <string name="story_empty">Al momento non c\'è niente da leggere da %1$s.</string>
+
+    <!-- saved -->
+    <string name="saved_title">Salvati</string>
+    <string name="saved_empty">Non hai ancora salvato nulla.</string>
+    <string name="saved_empty_body">Salva un titolo dal lettore e resta qui. Un titolo salvato e il suo articolo non vengono mai rimossi, per vecchi che siano e per quanto pieno sia l\'archivio.</string>
+    <string name="saved_to_today">Vai a Oggi</string>
+    <plurals name="saved_count">
+        <item quantity="one">%1$d salvato</item>
+        <item quantity="many">%1$d salvati</item>
+        <item quantity="other">%1$d salvati</item>
+    </plurals>
+    <string name="saved_saved_when">Salvato %1$s</string>
+    <string name="saved_unsave">Rimuovi</string>
+    <string name="saved_unsave_aria">Rimuovi %1$s dai salvati</string>
+    <string name="saved_unsaved_toast">Rimosso dai salvati. Ora la conservazione può eliminarlo.</string>
+    <string name="saved_card_aria">%1$s — %2$s, salvato %3$s</string>
+
+    <!-- pubs -->
+    <string name="pubs_title">Testate</string>
+    <string name="pubs_intro">Attiva le testate che vuoi leggere.</string>
+    <string name="pubs_nations">Paesi</string>
+    <string name="pubs_need_nation">Almeno un paese deve restare selezionato.</string>
+    <plurals name="pubs_enabled_count">
+        <item quantity="one">%1$d di %2$d attiva</item>
+        <item quantity="many">%1$d di %2$d attive</item>
+        <item quantity="other">%1$d di %2$d attive</item>
+    </plurals>
+    <string name="pubs_truncated">il testo completo viene scaricato dal sito</string>
+    <string name="pubs_not_in_catalog">non è più nel catalogo</string>
+    <string name="pubs_toggle_aria">Attiva o disattiva %1$s</string>
+    <string name="pubs_sync_started">Sincronizzazione di %1$s…</string>
+    <string name="pubs_remove">Rimuovi</string>
+    <string name="pubs_removed_toast">%1$s rimossa.</string>
+    <string name="pubs_category_news">Notizie</string>
+    <string name="pubs_category_politics">Politica</string>
+    <string name="pubs_category_business">Economia</string>
+    <string name="pubs_category_technology">Tecnologia</string>
+    <string name="pubs_category_science">Scienza</string>
+    <string name="pubs_category_culture">Cultura</string>
+    <string name="pubs_category_sport">Sport</string>
+    <string name="pubs_category_local">Locale</string>
+    <string name="pubs_category_custom">Aggiunte da te</string>
+    <string name="pubs_add_title">Aggiungi da URL</string>
+    <string name="pubs_add_hint">Incolla l\'indirizzo di una testata: il sito o il feed.</string>
+    <string name="pubs_add_placeholder">esempio.it o esempio.it/feed</string>
+    <string name="pubs_add_find">Cerca i feed</string>
+    <string name="pubs_add_looking">Ricerca dei feed…</string>
+    <string name="pubs_add_found">Feed trovati</string>
+    <plurals name="pubs_add_items">
+        <item quantity="one">%1$d titolo</item>
+        <item quantity="many">%1$d titoli</item>
+        <item quantity="other">%1$d titoli</item>
+    </plurals>
+    <string name="pubs_add_use">Usa questo feed</string>
+    <string name="pubs_add_cancel">Annulla</string>
+    <string name="pubs_add_confirm">Aggiungi testata</string>
+    <string name="pubs_add_name">Nome</string>
+    <string name="pubs_add_nation">Paese</string>
+    <string name="pubs_add_language">Lingua</string>
+    <string name="pubs_add_added">%1$s aggiunta e attivata.</string>
+    <string name="pubs_error_invalid_url">Non sembra un indirizzo web.</string>
+    <string name="pubs_error_offline">Sei offline. Connettiti e riprova.</string>
+    <string name="pubs_error_blocked">L\'editore ha rifiutato la richiesta: può bloccare i lettori anonimi.</string>
+    <string name="pubs_error_not_found">A quell\'indirizzo non c\'è nulla.</string>
+    <string name="pubs_error_timeout">Il sito ha risposto troppo lentamente.</string>
+    <string name="pubs_error_too_large">Il documento è troppo grande da leggere.</string>
+    <string name="pubs_error_no_feed">Nessun feed trovato a quell\'indirizzo.</string>
+    <string name="pubs_error_unknown">Controllo non riuscito. Riprova.</string>
+
+    <!-- settings -->
+    <string name="settings_title">Impostazioni</string>
+    <string name="settings_appearance">Aspetto</string>
+    <string name="settings_theme">Tema</string>
+    <string name="settings_theme_system">Sistema</string>
+    <string name="settings_theme_light">Chiaro</string>
+    <string name="settings_theme_dark">Scuro</string>
+    <string name="settings_language">Lingua</string>
+    <string name="settings_retention">Conservazione</string>
+    <string name="settings_retention_about">Quanto Edicola conserva. Gli articoli salvati non vengono mai rimossi, qualunque cosa dicano questi limiti.</string>
+    <string name="settings_retention_max_age_days">Giorni conservati</string>
+    <string name="settings_retention_max_total_bytes">Spazio massimo totale</string>
+    <string name="settings_retention_max_image_bytes_per_article">Immagini per articolo</string>
+    <string name="settings_retention_keep_per_publication">Titoli per testata</string>
+    <string name="settings_retention_prefetch_per_publication">Pre-scaricati per testata</string>
+    <string name="settings_retention_unit_days">giorni</string>
+    <string name="settings_retention_unit_bytes">MB</string>
+    <string name="settings_retention_unit_items">titoli</string>
+    <string name="settings_retention_default">predefinito %1$d</string>
+    <string name="settings_retention_save">Salva</string>
+    <string name="settings_retention_reset">Ripristina i predefiniti</string>
+    <string name="settings_retention_saved">Conservazione salvata</string>
+    <plurals name="settings_retention_evicted">
+        <item quantity="one">Conservazione salvata — %1$d titolo rimosso</item>
+        <item quantity="many">Conservazione salvata — %1$d titoli rimossi</item>
+        <item quantity="other">Conservazione salvata — %1$d titoli rimossi</item>
+    </plurals>
+    <string name="settings_storage">Spazio</string>
+    <string name="settings_storage_about">Tutto ciò che Edicola conserva resta su questo dispositivo. Contano anche gli articoli salvati.</string>
+    <string name="settings_storage_saved_items">Articoli salvati</string>
+    <string name="settings_storage_table_items">Titoli</string>
+    <string name="settings_storage_table_articles">Articoli</string>
+    <string name="settings_storage_table_images">Immagini</string>
+    <string name="settings_storage_clear">Cancella i contenuti</string>
+    <string name="settings_storage_clear_hint">Rimuove ogni titolo, articolo e immagine. Le testate attive e queste impostazioni restano.</string>
+    <string name="settings_storage_clear_confirm">Rimuovere ogni titolo, articolo e immagine? Le testate attive e le impostazioni restano. Anche gli articoli salvati vengono rimossi.</string>
+    <string name="settings_storage_clear_done">Contenuti cancellati</string>
+    <string name="settings_storage_reset">Reimposta l\'app</string>
+    <string name="settings_storage_reset_hint">Cancella i contenuti, le testate e ogni preferenza. L\'app riparte come il primo giorno.</string>
+    <string name="settings_storage_reset_confirm">Cancellare tutto, comprese le testate attive, gli articoli salvati e le impostazioni? L\'operazione è definitiva.</string>
+    <string name="settings_sync_no_publications">Nessuna testata ancora attiva</string>
+    <string name="settings_sync_choose">Scegli le testate</string>
+    <string name="settings_about">Informazioni</string>
+    <string name="settings_about_version">Versione</string>
+    <string name="settings_about_schema">Schema del database</string>
+
+    <!-- sync -->
+    <string name="sync_title">Sincronizzazione</string>
+    <string name="sync_now">Sincronizza ora</string>
+    <string name="sync_running">Sincronizzazione…</string>
+    <string name="sync_last_synced">Ultima sincronizzazione</string>
+    <string name="sync_never">Mai</string>
+    <string name="sync_feeds">Feed %1$d di %2$d</string>
+    <string name="sync_articles">Articoli %1$d di %2$d</string>
+    <string name="sync_summary">%1$d titoli, %2$d articoli, %3$d immagini</string>
+    <plurals name="sync_failed">
+        <item quantity="one">%1$d feed non raggiungibile</item>
+        <item quantity="many">%1$d feed non raggiungibili</item>
+        <item quantity="other">%1$d feed non raggiungibili</item>
+    </plurals>
+
+    <!-- reader -->
+    <string name="reader_back">Indietro</string>
+    <string name="reader_loading">Apertura dell\'articolo…</string>
+    <string name="reader_missing">Questo titolo non è più nella tua edicola.</string>
+    <string name="reader_to_today">Vai a Oggi</string>
+    <string name="reader_original">Apri l\'originale</string>
+    <string name="reader_original_short">Originale</string>
+    <string name="reader_source">Da %1$s</string>
+    <plurals name="reader_words">
+        <item quantity="one">%1$d parola</item>
+        <item quantity="many">%1$d parole</item>
+        <item quantity="other">%1$d parole</item>
+    </plurals>
+    <string name="reader_summary_title">Sommario</string>
+    <string name="reader_no_article_head">Nessun articolo completo</string>
+    <string name="reader_summary_only_body">Questa testata non invia l\'articolo completo a chi non è abbonato.</string>
+    <string name="reader_no_summary">Questo titolo è arrivato anche senza sommario.</string>
+    <string name="reader_not_fetched">L\'articolo completo non è ancora stato recuperato.</string>
+    <string name="reader_fetching">Recupero dell\'articolo completo…</string>
+    <string name="reader_fetch_article">Recupera l\'articolo completo</string>
+    <string name="reader_fetch_failed">Non è stato possibile recuperare l\'articolo completo.</string>
+    <string name="reader_offline">Sei offline: l\'articolo completo non può essere recuperato ora.</string>
+    <string name="reader_reason_no_content">La pagina non conteneva testo dell\'articolo: può essere un indice, un video o una galleria fotografica.</string>
+    <string name="reader_reason_too_short">La pagina conteneva solo un\'anteprima.</string>
+    <string name="reader_reason_blocked">La testata ha rifiutato la richiesta.</string>
+    <string name="reader_reason_not_found">La pagina originale non esiste più.</string>
+    <string name="reader_reason_offline">Non c\'era connessione quando Edicola ha provato.</string>
+    <string name="reader_reason_timeout">Il sito ha risposto troppo lentamente.</string>
+    <string name="reader_reason_too_large">La pagina era troppo grande da leggere.</string>
+    <string name="reader_reason_no_link">Il feed non ha indicato un indirizzo per questo titolo.</string>
+
+    <!-- Only in the Android app -->
+    <string name="locale">it-IT</string>
+    <string name="error_unreachable">Il sito non è raggiungibile.</string>
+    <string name="error_failed">Non ha funzionato. Riprova.</string>
+    <string name="error_no_app_for_link">Nessuna app su questo dispositivo può aprire quel link.</string>
+    <string name="settings_storage_used">Dichiarato da Android</string>
+    <string name="settings_storage_free">Disponibile su questo dispositivo</string>
+    <string name="settings_licences">Licenze</string>
+    <string name="settings_licences_about">Edicola è software libero con licenza MIT. È fatta con queste librerie, tutte con licenza Apache 2.0 se non indicato diversamente.</string>
+    <string name="settings_licences_readability">Versione in Kotlin di Readability.js di Mozilla, Copyright © 2010 Arc90 Inc.</string>
+</resources>

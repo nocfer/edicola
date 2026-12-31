@@ -117,6 +117,24 @@ Two of these fail in ways that are not obvious:
 - **Every write that should redraw goes through `update()`** in
   `src/state.js`. One mutable store, one subscriber (`render`).
 
+## The Android app
+
+`android/` holds a native app in Kotlin with the same features
+([ADR-0014](docs/adr/0014-a-native-android-app-beside-the-pwa.md)). The four
+gates do not look inside it; it has one check of its own, which CI runs too:
+
+```
+cd android && ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleRelease
+```
+
+It needs Java 17 and the Android SDK. No code is shared with the PWA, but
+`data/catalog.json` and `test/fixtures/` are, read from where they are, so
+never copy them. If you change a rule about Feeds, Extraction, Sync or
+Retention in one app, say in the pull request whether the other needs it.
+Visible text goes in both `res/values` and `res/values-it`. Try the release
+build on a device before you call a change done: it is shrunk, and the debug one
+is not.
+
 ## Tests and fixtures
 
 Tests exercise external behaviour at a seam and should survive an internal
