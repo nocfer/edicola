@@ -68,6 +68,17 @@ command: "Install" in Chrome's address bar, "Add to Home Screen" in Safari's
 share sheet. The app never nags you about this. It works either way, and the
 service worker caches its own files on the first load regardless.
 
+## The Android app
+
+There is also a native Android app, in [`android/`](android/), with the same
+features and the same Catalog. It talks to publishers without any Proxy and can
+Sync in the background. It needs Android 13 or later. To install it, add this
+repository in F-Droid (Settings > Repositories > +), then search for Edicola:
+
+```
+https://nocfer.github.io/fdroid/repo?fingerprint=83AAF0152D2424A4209AF6FA27CC2A93131422F952D66231911E8C99EF651312
+```
+
 ## Reading with no connection
 
 The app's own files (the Shell) live in the Cache API, so Edicola opens with

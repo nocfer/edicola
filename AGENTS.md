@@ -19,7 +19,15 @@ The skeleton, tooling and conventions are inherited from
 [SkyHue](https://github.com/nocfer/skyhue). When in doubt about a convention,
 that repo is the reference implementation.
 
+**There are two apps** (ADR-0014): the PWA at the root, which most of this file is
+about, and a native Android app in `android/`. See "The Android app" below. A
+change to a rule about Feeds, Extraction, Sync or Retention in one of them has
+to say whether the other needs it.
+
 ## Stack and rules that are not negotiable
+
+These are the PWA's. The rules on sanitizing, one fetcher, reader mode, nothing
+leaving the device and English hold for the Android app as well.
 
 - **No build step.** Plain HTML, CSS, ES-module JS. No bundler, no framework, no
   committed `node_modules`. Dev tooling runs via `npx` on demand (ADR-0002).
@@ -250,6 +258,32 @@ mid-expression (Biome's formatter relocates the JSDoc cast).
   the reader an empty Publication that had cost forty requests.
 - **Persistent storage** is requested on first Sync
   (`navigator.storage.persist()`).
+
+## The Android app
+
+Kotlin and Compose, one Gradle module in `android/app`, no code shared with the
+PWA. ADR-0014 lists what differs and why.
+
+- **Check:** from `android/`, with Java 17 and the Android SDK:
+  `./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleRelease`.
+  `.github/workflows/android.yml` runs the same. The four gates above do not
+  look inside `android/`.
+- **Packages:** `domain/` is rules and parsing with no Android code, `data/` is
+  storage, network and Sync, `ui/` is Compose.
+- **`data/catalog.json` and `test/fixtures/` are read from where they are.**
+  Never copy them into `android/`. A change to either runs both test suites.
+- **Text goes in `res/values` and `res/values-it`**, never in the code.
+- **Try the release build on a device**, not only the debug one: R8 shrinks it,
+  and Android's regex engine and certificate store are not the JVM's that the
+  unit tests run on.
+- **Measure against the live Catalog** with
+  `EDICOLA_LIVE=/some/folder ./gradlew :app:testDebugUnitTest --tests '*LiveCatalogTest' --rerun`.
+  It is skipped otherwise. Compare with `test/qa-baseline.json`.
+- **Release:** write what is new in `nocfer/fdroid` under
+  `metadata/dev.nocfer.edicola/<language>/changelogs/<version code>.txt`, then
+  push a tag such as `v1.0.1` (version code 10001). `release-android.yml` signs
+  the app and publishes it on GitHub and F-Droid. The signing key is a secret of
+  the repository and never a file in it.
 
 ## Gotchas inherited from SkyHue (they will bite here too)
 

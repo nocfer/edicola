@@ -1,0 +1,33 @@
+name: Android
+
+# The Kotlin app in android/. It also runs when the Catalog or a fixture
+# changes, because its build and its tests read both from where the PWA keeps
+# them (ADR-0014).
+on:
+  push:
+    branches: [main]
+    paths: &paths ["android/**", "data/**", "test/fixtures/**", ".github/workflows/android.yml"]
+  pull_request:
+    paths: *paths
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+      - name: Test, lint and build
+        working-directory: android
+        run: ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleRelease

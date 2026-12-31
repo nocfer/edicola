@@ -69,6 +69,18 @@ Chrome, "Aggiungi alla schermata Home" nel menu di condivisione di Safari.
 L'app non te lo chiede e non insiste. Funziona in entrambi i modi: il service
 worker mette in cache i file dell'app al primo caricamento, installata o no.
 
+## L'app Android
+
+C'è anche un'app Android nativa, in [`android/`](android/), con le stesse
+funzioni e lo stesso catalogo. Parla con gli editori senza nessun proxy e può
+sincronizzare in background. Richiede Android 13 o successivo. Per installarla,
+aggiungi questo repository in F-Droid (Impostazioni > Repository > +) e poi
+cerca Edicola:
+
+```
+https://nocfer.github.io/fdroid/repo?fingerprint=83AAF0152D2424A4209AF6FA27CC2A93131422F952D66231911E8C99EF651312
+```
+
 ## Leggere senza connessione
 
 I file dell'app (la shell) stanno nella Cache API, quindi Edicola si apre anche

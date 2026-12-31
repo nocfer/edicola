@@ -1,0 +1,5 @@
+<resources>
+    <color name="ic_launcher_background">#C8422A</color>
+    <!-- The window before the first screen is drawn: the same as `bg` in Theme.kt. -->
+    <color name="background">#FAF7F2</color>
+</resources>
